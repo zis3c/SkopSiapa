@@ -11,7 +11,7 @@
 [![Deploy](https://github.com/zis3c/SkopSiapa/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/zis3c/SkopSiapa/actions/workflows/deploy.yml)
 
 <p align="center">
-  <img src="src/app/icon.svg" alt="SkopSiapa" width="96" />
+  <img src="src/app/icon.png" alt="SkopSiapa" width="96" />
 </p>
 
 SkopSiapa is an AI task-routing assistant for **Persatuan Sains Teknologi dan Multimedia (STEM), Universiti Sultan Azlan Shah (USAS)**. Ask who should handle a task or an on-the-ground situation, and it names the MT or EXCO role that owns it, explains the match using the official 2026/2027 role scopes, and lists practical next steps. Open source under the MIT License.
