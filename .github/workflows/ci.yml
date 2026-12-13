@@ -31,4 +31,3 @@ jobs:
         run: npm run typecheck
       - name: Build
         run: npm run build
-        env:
