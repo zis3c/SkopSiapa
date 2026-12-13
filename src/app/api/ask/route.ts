@@ -74,46 +74,6 @@ async function checkEdgeRateLimit(ip: string): Promise<boolean> {
   return true;
 }
 
-async function verifyTurnstileToken(token: unknown, remoteip: string): Promise<boolean> {
-  const secret = process.env.TURNSTILE_SECRET;
-  if (!secret) return true;
-  const expectedHostnames = new Set(
-    (process.env.TURNSTILE_HOSTNAMES ?? "")
-      .split(",")
-      .map((h) => h.trim())
-      .filter(Boolean),
-  );
-  if (typeof token !== "string" || token.length === 0 || token.length > 2048 || expectedHostnames.size === 0) {
-    return false;
-  }
-  try {
-    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
-      method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
-      signal: AbortSignal.timeout(10_000),
-      body: new URLSearchParams({
-        secret,
-        response: token,
-        ...(remoteip && remoteip !== "local" ? { remoteip } : {}),
-      }),
-    });
-    if (!r.ok) return false;
-    const result = (await r.json()) as {
-      success?: unknown;
-      action?: unknown;
-      hostname?: unknown;
-    };
-    return (
-      result.success === true &&
-      result.action === "ask" &&
-      typeof result.hostname === "string" &&
-      expectedHostnames.has(result.hostname)
-    );
-  } catch {
-    return false;
-  }
-}
-
 export async function GET() {
   return NextResponse.json(
     { ok: true, ...getModelInfo() },
@@ -168,13 +128,6 @@ export async function POST(req: NextRequest) {
   }
 
   const payload = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
-  const turnstileOk = await verifyTurnstileToken(payload.turnstileToken, ip);
-  if (!turnstileOk) {
-    return NextResponse.json(
-      { ok: false, code: "turnstile", error: "Bot verification failed. Please refresh and try again." },
-      { status: 403 },
-    );
-  }
   const question = sanitizeQuestion(payload.question);
   if (!question) {
     return NextResponse.json(

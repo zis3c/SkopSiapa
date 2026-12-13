@@ -7,7 +7,6 @@ import ScopeModal from "./ScopeModal";
 import SettingsModal, { type ApiInfo } from "./SettingsModal";
 import Composer from "./Composer";
 import AssistantMessage from "./AssistantMessage";
-import { TurnstileWidget } from "./TurnstileWidget";
 import { saveStorage, useChatSession } from "@/hooks/useChatSession";
 import { logConsoleBanner } from "@/lib/consoleBanner";
 import type { Scope } from "@/lib/scopes";
@@ -50,17 +49,6 @@ export default function SkopSiapaApp() {
     requestAnimationFrame(() => inputRef.current?.focus());
   }, []);
 
-  const turnstileTokenRef = useRef("");
-  const turnstileResetRef = useRef<(() => void) | null>(null);
-  const handleTurnstileToken = useCallback((token: string) => {
-    turnstileTokenRef.current = token;
-  }, []);
-  const getTurnstileToken = useCallback(() => turnstileTokenRef.current, []);
-  const handleAfterFinish = useCallback(() => {
-    focusInput();
-    turnstileResetRef.current?.();
-  }, [focusInput]);
-
   const {
     threads,
     activeThreadId,
@@ -74,7 +62,7 @@ export default function SkopSiapaApp() {
     selectThread,
     deleteThread,
     clearAllHistory,
-  } = useChatSession(isReady, handleAfterFinish, getTurnstileToken);
+  } = useChatSession(isReady, focusInput);
 
   useEffect(() => {
     setTheme(window.document.documentElement.dataset.theme === "dark" ? "dark" : "light");
@@ -243,7 +231,7 @@ export default function SkopSiapaApp() {
             aria-label="Open menu"
             className="flex h-8 w-8 items-center justify-center rounded-xl text-muted transition-all duration-200 hover:bg-hover hover:text-ink active:scale-95 md:hidden"
           >
-            <Menu size={18} />
+            <Menu size={16} />
           </button>
           <div
             className={`hidden transition-all duration-200 md:flex ${
@@ -385,11 +373,6 @@ export default function SkopSiapaApp() {
             )}
             <div className="mx-auto w-full max-w-2xl">
               {composer}
-              <TurnstileWidget
-                theme={theme}
-                onTokenChange={handleTurnstileToken}
-                resetRef={turnstileResetRef}
-              />
               <p
                 className={`mt-1.5 text-center text-[11px] text-muted transition-opacity duration-300 sm:text-xs ${
                   isEmpty ? "opacity-0" : "opacity-100"
@@ -402,32 +385,42 @@ export default function SkopSiapaApp() {
         </div>
       </div>
 
-      {isMobileMenuOpen && (
-        <div className="fixed inset-0 z-40 md:hidden">
-          <button
-            type="button"
-            aria-label="Close menu"
-            onClick={() => setIsMobileMenuOpen(false)}
-            className="backdrop-enter absolute inset-0 bg-black/40 backdrop-blur-[2px]"
+      <div
+        aria-hidden={!isMobileMenuOpen}
+        className={`fixed inset-0 z-40 md:hidden ${
+          isMobileMenuOpen ? "pointer-events-auto" : "pointer-events-none"
+        }`}
+      >
+        <button
+          type="button"
+          aria-label="Close menu"
+          tabIndex={isMobileMenuOpen ? 0 : -1}
+          onClick={() => setIsMobileMenuOpen(false)}
+          className={`absolute inset-0 bg-black/40 backdrop-blur-[2px] transition-opacity duration-300 ease-out ${
+            isMobileMenuOpen ? "opacity-100" : "opacity-0"
+          }`}
+        />
+        <div
+          className={`absolute inset-y-0 left-0 w-[280px] max-w-[85vw] border-r border-line shadow-xl transition-transform duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
+          }`}
+        >
+          <Sidebar
+            theme={theme}
+            threads={threads}
+            activeThreadId={activeThreadId}
+            onToggleTheme={toggleTheme}
+            onClose={() => setIsMobileMenuOpen(false)}
+            onNewChat={handleNewChat}
+            onSelectThread={handleSelectThread}
+            onDeleteThread={deleteThread}
+            onOpenSettings={() => {
+              setIsMobileMenuOpen(false);
+              setIsSettingsOpen(true);
+            }}
           />
-          <div className="absolute inset-y-0 left-0 w-[280px] max-w-[85vw] border-r border-line shadow-xl">
-            <Sidebar
-              theme={theme}
-              threads={threads}
-              activeThreadId={activeThreadId}
-              onToggleTheme={toggleTheme}
-              onClose={() => setIsMobileMenuOpen(false)}
-              onNewChat={handleNewChat}
-              onSelectThread={handleSelectThread}
-              onDeleteThread={deleteThread}
-              onOpenSettings={() => {
-                setIsMobileMenuOpen(false);
-                setIsSettingsOpen(true);
-              }}
-            />
-          </div>
         </div>
-      )}
+      </div>
 
       <SettingsModal
         isOpen={isSettingsOpen}

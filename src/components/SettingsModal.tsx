@@ -85,7 +85,7 @@ export default function SettingsModal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-8"
       role="dialog"
       aria-modal="true"
       aria-labelledby="settings-title"
@@ -170,7 +170,7 @@ export default function SettingsModal({
         </div>
 
         {!isSubView && (
-          <div className="flex gap-1.5 border-b border-line px-4 py-2 sm:px-5">
+          <div className="flex gap-1.5 border-b border-line px-5 py-2 sm:px-6">
             <button
               type="button"
               onClick={() => setTab("roles")}
@@ -204,7 +204,7 @@ export default function SettingsModal({
         >
           <div
             ref={contentRef}
-            className="max-h-[68dvh] overflow-y-auto px-4 pt-4 pb-[max(1.75rem,env(safe-area-inset-bottom))] sm:p-5"
+            className="max-h-[68dvh] overflow-y-auto px-5 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))] sm:p-6"
           >
             {confirmClear ? (
               <ClearHistoryView

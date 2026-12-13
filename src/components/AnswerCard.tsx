@@ -104,7 +104,7 @@ export default function AnswerCard({
                 <p className="text-xs text-muted">
                   {isMalay ? "Cadangan utama" : "Primary recommendation"} · {groupLabel(primary.info.group)}
                 </p>
-                <p className="mt-0.5 text-[15px] font-semibold leading-snug sm:text-[17px]">
+                <p className="mt-0.5 text-[13px] font-semibold leading-snug sm:text-sm">
                   {roleName(primary.info)}
                 </p>
               </div>
@@ -113,7 +113,7 @@ export default function AnswerCard({
               )}
             </div>
             <p
-              className={`mt-1.5 text-[13px] leading-relaxed text-ink-2 sm:mt-2 sm:text-[15px]${cursorClass(
+              className={`mt-1.5 text-[13px] leading-relaxed text-ink-2 sm:text-sm${cursorClass(
                 `reason-${primary.scope}`,
               )}`}
             >

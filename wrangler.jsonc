@@ -22,10 +22,6 @@
       "custom_domain": true
     }
   ],
-  "vars": {
-    "NEXT_PUBLIC_TURNSTILE_SITEKEY": "0x4AAAAAAGtGqUN0CFOR6Mfh",
-    "TURNSTILE_HOSTNAMES": "skopsiapa.zis3c.dev"
-  },
   "ratelimits": [
     {
       "name": "ASK_RATE_LIMITER",

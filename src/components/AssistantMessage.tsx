@@ -53,7 +53,10 @@ function AssistantMessage({
   );
 
   return (
-    <article className="flex items-start gap-2.5 sm:gap-3.5" aria-busy={isTyping}>
+    <article
+      className="grid grid-cols-[22px_minmax(0,1fr)] items-start gap-x-2.5 gap-y-2.5 sm:gap-x-3.5"
+      aria-busy={isTyping}
+    >
       <Image
         src="/stem-logo.png"
         alt=""
@@ -61,8 +64,8 @@ function AssistantMessage({
         height={22}
         className="mt-[3px] h-5.5 w-5.5 shrink-0 object-contain"
       />
-      <div className="min-w-0 flex-1 space-y-2.5">
-        {message.status !== "error" && (
+      <div className="min-w-0">
+        {message.status !== "error" ? (
           <ThinkingBlock
             thinkingText={message.thinkingText}
             active={isThinkingActive}
@@ -70,8 +73,11 @@ function AssistantMessage({
             thinkingMs={message.thinkingMs ?? message.meta?.thinkingMs}
             fromCache={message.fromCache}
           />
+        ) : (
+          <span className="inline-block text-[13px] font-medium text-muted">SkopSiapa</span>
         )}
-
+      </div>
+      <div className="col-span-2 min-w-0 space-y-2 sm:col-span-1 sm:col-start-2">
         {displayAnswer && (message.status !== "error" || message.rawText) && (
           <AnswerCard
             answer={displayAnswer}
@@ -190,10 +196,10 @@ function MetaBar({
   };
 
   const buttonClass =
-    "flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-all duration-200 hover:bg-hover hover:text-ink active:scale-95 disabled:opacity-40";
+    "flex h-7 w-7 items-center justify-center rounded-lg text-muted transition-all duration-200 hover:bg-hover hover:text-ink active:scale-95 disabled:opacity-40";
 
   return (
-    <div className="flex flex-wrap items-center gap-x-1 gap-y-1 pt-0.5">
+    <div className="-mt-0.5 flex flex-wrap items-center gap-x-0.5 gap-y-1">
       {message.answer && (
         <button
           type="button"
@@ -219,7 +225,7 @@ function MetaBar({
       )}
 
       {meta && (
-        <dl className="ml-1 hidden flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-muted sm:flex">
+        <dl className="ml-1.5 hidden flex-wrap items-center gap-x-2.5 gap-y-1 text-xs tabular-nums text-muted sm:flex">
           {message.fromCache ? (
             <div className="flex gap-1">
               <dt>Cached</dt>

@@ -1,4 +1,4 @@
-﻿# Security audit: SkopSiapa on Cloudflare
+# Security audit: SkopSiapa on Cloudflare
 
 Date: 2026-12-13
 Scope: the Next.js app, the `/api/ask` route, repository and deployment configuration, dependencies, and the Cloudflare zone and Worker that serve `skopsiapa.zis3c.dev`.
@@ -10,7 +10,7 @@ This audit was performed manually. There is no bundled Cloudflare audit skill in
 
 No critical or high severity issues were found in runtime code or dependencies. The main gaps were deployment gaps rather than logic bugs: security hardening was uncommitted, so the live site was missing CSP and several headers, the API did not mark responses as non-cacheable, and `X-Powered-By` was exposed. Those are patched and verified live.
 
-The API now has three layers of abuse control: a Cloudflare Workers rate limiting binding, an in-memory hourly limit, and Cloudflare Turnstile bot verification. Remaining risk is operational: a leaked provider or Cloudflare token would bypass application controls, and a distributed attack could still consume quota until the provider spending limit stops it.
+The API now has two layers of abuse control: a Cloudflare Workers rate limiting binding and an in-memory hourly limit. Turnstile was evaluated and then removed by the owner, so no bot challenge is active. Remaining risk is operational: a leaked provider or Cloudflare token would bypass application controls, and a distributed attack could still consume quota until the provider spending limit stops it.
 
 ## Findings
 
@@ -20,7 +20,7 @@ The API now has three layers of abuse control: a Cloudflare Workers rate limitin
 | F2 | Medium | `X-Powered-By: Next.js` revealed the stack. | Fixed with `poweredByHeader: false`, verified. |
 | F3 | Medium | `GET /api/ask` had no `Cache-Control`; `POST` used `no-cache`. | Fixed with `no-store`, verified. |
 | F4 | Medium | No cross-origin restriction or request-size limit on the public API. | Fixed: origin allowlist, 16 KB body cap, 413 responses. Verified 403 and 413. |
-| F5 | Medium | Rate limit was in-memory per Worker isolate only. | Mitigated: Cloudflare Workers rate limiting binding (15 per minute per key) plus the in-memory hourly limit plus Turnstile. Dashboard-level global rules still recommended. |
+| F5 | Medium | Rate limit was in-memory per Worker isolate only. | Mitigated: Cloudflare Workers rate limiting binding (15 per minute per key) plus the in-memory hourly limit. Dashboard-level global rules and a provider spending cap are recommended. |
 | F6 | Low | CSP allows `script-src 'unsafe-inline'` because Next.js injects inline hydration and theme scripts. | Accepted and documented. `script-src-attr 'none'` added. |
 | F7 | Low | Prompt-injection filtering is pattern based and can be bypassed with novel phrasing. Impact is limited: no tools or actions, output ids are validated, text is escaped. | Accepted, architecture limits impact. |
 | F8 | Low | 4 moderate npm advisories in the build toolchain (`terser` sourcemap sourcesContent leak via `@opennextjs/cloudflare`). Runtime dependencies reported 0 advisories. | Fixed with an npm override to `terser` ^5.51.3 (5.51.4 resolved) without downgrading the adapter. `npm audit` now reports 0 vulnerabilities. |
@@ -31,11 +31,10 @@ The API now has three layers of abuse control: a Cloudflare Workers rate limitin
 
 ## Patches applied
 
-- `next.config.ts`: full security header set, CSP including the Turnstile endpoints (`challenges.cloudflare.com` for script, connect, and frame), `script-src-attr 'none'`, `frame-src` restricted to Turnstile, `upgrade-insecure-requests`, `Cross-Origin-Resource-Policy`, `X-Permitted-Cross-Domain-Policies`, `X-DNS-Prefetch-Control`, and `poweredByHeader: false`.
+- `next.config.ts`: full security header set, CSP with Cloudflare Web Analytics allowlisted, `script-src-attr 'none'`, `frame-src 'none'`, `upgrade-insecure-requests`, `Cross-Origin-Resource-Policy`, `X-Permitted-Cross-Domain-Policies`, `X-DNS-Prefetch-Control`, and `poweredByHeader: false`.
 - `public/_headers`: header set for static assets. Verified applied to `/stem-logo.png`.
-- `src/app/api/ask/route.ts`: origin allowlist, 16 KB body cap with both `Content-Length` and post-read checks, rate-limit pruning and entry cap, Cloudflare rate limiting binding, Turnstile verification, prompt-injection checks for history, `Cache-Control: no-store` on both methods, `Retry-After` on 429.
-- Turnstile: `TurnstileWidget` on the client (action `ask`, interaction-only), server verification with secret, action, and hostname allowlist. Sitekey is public and embedded at build time through a repository variable. Hostnames are configured in `wrangler.jsonc`.
-- `wrangler.jsonc`: `workers_dev` and preview URLs disabled, Turnstile vars, and an `ASK_RATE_LIMITER` binding at 15 requests per 60 seconds.
+- `src/app/api/ask/route.ts`: origin allowlist, 16 KB body cap with both `Content-Length` and post-read checks, rate-limit pruning and entry cap, Cloudflare rate limiting binding, prompt-injection checks for history, `Cache-Control: no-store` on both methods, `Retry-After` on 429.
+- `wrangler.jsonc`: `workers_dev` and preview URLs disabled, and an `ASK_RATE_LIMITER` binding at 15 requests per 60 seconds.
 - `src/lib/answer.ts` and `src/lib/prompt.ts`: NFKC normalization, zero-width stripping, delimiter tag replacement, expanded injection patterns including Malay variants, sanitized history.
 - `package.json`: npm override for `terser` ^5.51.3, which clears the build-tool advisory without downgrading the adapter. `npm audit` reports 0 vulnerabilities.
 - `public/.well-known/security.txt`: private reporting contact and policy URL.
@@ -55,17 +54,13 @@ Checked against the live site after deployment:
 - Oversized body returns 413.
 - Empty question returns 400.
 - `/.well-known/security.txt` returns 200.
-- Worker secrets are stored as secret text: `LLM_API_KEY`, `LLM_ENDPOINT`, `LLM_MODEL`, `TURNSTILE_SECRET`. Public vars: `NEXT_PUBLIC_TURNSTILE_SITEKEY`, `TURNSTILE_HOSTNAMES`.
+- Worker secrets are stored as secret text: `LLM_API_KEY`, `LLM_ENDPOINT`, `LLM_MODEL`. Turnstile was removed, including its Worker secret and repository variable.
 - Repository history contains no real API keys. Only the dummy `oc_sk_test` string appears in tests.
 - No member names, phone numbers, or matric numbers are present in the app data, prompt, or repository.
 - `npm audit` reports 0 vulnerabilities, runtime and dev dependencies.
 - Unit tests, lint, typecheck, and production build pass.
 
-Turnstile checks after deployment:
-
-- A request without a Turnstile token is rejected with 403 and code `turnstile`.
-- The widget script and challenge frame are allowed by CSP and load on the page.
-- In the real Chrome browser used for this audit, the widget issued a token (`1.` token prefix in the hidden `cf-turnstile-response` input) and a real question streamed a valid answer. Playwright and other automated browsers are challenged by Turnstile by design, so automated checks can show no token while a real browser works.
+Turnstile was removed from the app. Tokenless requests are accepted and rely on the rate limits above.
 
 Cloudflare Web Analytics note:
 
@@ -98,7 +93,7 @@ Cloudflare Web Analytics note:
 3. Rotate the LLM key and the Cloudflare API token that appeared in chat, then update the Worker secret and the GitHub `CLOUDFLARE_API_TOKEN` secret.
 4. Consider disabling 0-RTT TLS if replay of non-idempotent requests matters. The API is read-only in effect, so this is low priority.
 5. Keep the CSP as is unless the inline Next.js scripts are moved behind nonces. `unsafe-inline` for scripts is a known limitation.
-6. Review the Turnstile sitekey and hostname allowlist whenever the custom domain changes. A mismatched hostname or missing secret fails closed, which blocks the chat.
+6. Because no bot challenge is active, keep the Worker rate limit tight and set a provider spending cap.
 7. Re-check WAF and rate limiting rules in the Cloudflare dashboard. The audit token could not read them.
 
 ## Re-verification commands
@@ -117,5 +112,5 @@ try {
 } catch { [int]$_.Exception.Response.StatusCode }
 ```
 
-Expect 403 for the cross-origin request, 413 for a body over 16 KB, 400 for an empty question, and 403 for a request without a Turnstile token.
+Expect 403 for the cross-origin request, 413 for a body over 16 KB, and 400 for an empty question.
 

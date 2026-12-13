@@ -69,11 +69,7 @@ class ApiError extends Error {
   }
 }
 
-export function useChatSession(
-  isReady: boolean,
-  onAfterFinish?: () => void,
-  getTurnstileToken?: () => string,
-) {
+export function useChatSession(isReady: boolean, onAfterFinish?: () => void) {
   const [threads, setThreads] = useState<ChatThread[]>([]);
   const [activeThreadId, setActiveThreadId] = useState<string | null>(null);
   const [messages, setMessages] = useState<ChatMessage[]>([]);
@@ -220,11 +216,7 @@ export function useChatSession(
         const res = await fetch("/api/ask", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            question,
-            history,
-            ...(getTurnstileToken ? { turnstileToken: getTurnstileToken() } : {}),
-          }),
+          body: JSON.stringify({ question, history }),
           signal: controller.signal,
         });
         if (!res.ok) {
@@ -308,7 +300,7 @@ export function useChatSession(
         onAfterFinish?.();
       }
     },
-    [onAfterFinish, getTurnstileToken],
+    [onAfterFinish],
   );
 
   const stopGenerating = useCallback(() => abortControllerRef.current?.abort(), []);

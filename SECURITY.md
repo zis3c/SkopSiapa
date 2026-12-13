@@ -46,4 +46,4 @@ The maintainer aims to confirm a report within 7 days and to ship a fix or mitig
 
 ## Deployment controls
 
-The live deployment uses HSTS, strict TLS, a CSP with Turnstile allowlisted, `no-store` on the API, an origin allowlist, a 16 KB request cap, Cloudflare Turnstile bot verification, a Workers rate limiting binding, and an in-memory hourly limit. See [the security audit](docs/SECURITY_AUDIT.md) for the verified controls and residual risks.
+The live deployment uses HSTS, strict TLS, a CSP, `no-store` on the API, an origin allowlist, a 16 KB request cap, a Workers rate limiting binding, and an in-memory hourly limit. See [the security audit](docs/SECURITY_AUDIT.md) for the verified controls and residual risks.
