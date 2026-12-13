@@ -177,6 +177,7 @@ export async function* streamLlm(
       if (signal?.aborted) break;
     } finally {
       clearTimeout(timer);
+      signal?.removeEventListener("abort", abort);
     }
   }
   if (!res || !res.body || !controller) {

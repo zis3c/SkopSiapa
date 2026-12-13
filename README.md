@@ -128,6 +128,7 @@ SkopSape/
 | [API reference](docs/API.md) | `GET` and `POST /api/ask`, NDJSON events, errors, and limits. |
 | [Contributing](CONTRIBUTING.md) | Setup, checks, commit style, and scope data rules. |
 | [Security policy](SECURITY.md) | Private vulnerability reporting. |
+| [Security audit](docs/SECURITY_AUDIT.md) | Dated audit, verified controls, and residual risks. |
 | [Code of Conduct](CODE_OF_CONDUCT.md) | Community expectations. |
 | [Changelog](CHANGELOG.md) | Release history. |
 

@@ -1,3 +1,4 @@
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextRequest, NextResponse } from "next/server";
 import { hasPromptInjection, parseAnswerJson, sanitizeDocument, sanitizeQuestion } from "@/lib/answer";
 import { getModelInfo, streamLlm } from "@/lib/llm";
@@ -47,7 +48,67 @@ function isAllowedOrigin(req: NextRequest): boolean {
     const parsed = new URL(origin);
     if (host && parsed.host === host) return true;
     if (parsed.hostname === "localhost" || parsed.hostname === "127.0.0.1") return true;
-    return parsed.origin === "https://skopsiapa.zis3c.dev";
+  return parsed.origin === "https://skopsiapa.zis3c.dev";
+  } catch {
+    return false;
+  }
+}
+
+type RateLimitBinding = {
+  limit: (options: { key: string }) => Promise<{ success: boolean }>;
+};
+
+async function checkEdgeRateLimit(ip: string): Promise<boolean> {
+  try {
+    const { env } = await getCloudflareContext({ async: true });
+    const limiter = (env as Record<string, unknown> | undefined)?.ASK_RATE_LIMITER as
+      | RateLimitBinding
+      | undefined;
+    if (limiter && typeof limiter.limit === "function") {
+      const { success } = await limiter.limit({ key: ip });
+      return success;
+    }
+  } catch {
+    // Outside Cloudflare Workers runtime (e.g. next dev / vitest)
+  }
+  return true;
+}
+
+async function verifyTurnstileToken(token: unknown, remoteip: string): Promise<boolean> {
+  const secret = process.env.TURNSTILE_SECRET;
+  if (!secret) return true;
+  const expectedHostnames = new Set(
+    (process.env.TURNSTILE_HOSTNAMES ?? "")
+      .split(",")
+      .map((h) => h.trim())
+      .filter(Boolean),
+  );
+  if (typeof token !== "string" || token.length === 0 || token.length > 2048 || expectedHostnames.size === 0) {
+    return false;
+  }
+  try {
+    const r = await fetch("https://challenges.cloudflare.com/turnstile/v0/siteverify", {
+      method: "POST",
+      headers: { "Content-Type": "application/x-www-form-urlencoded" },
+      signal: AbortSignal.timeout(10_000),
+      body: new URLSearchParams({
+        secret,
+        response: token,
+        ...(remoteip && remoteip !== "local" ? { remoteip } : {}),
+      }),
+    });
+    if (!r.ok) return false;
+    const result = (await r.json()) as {
+      success?: unknown;
+      action?: unknown;
+      hostname?: unknown;
+    };
+    return (
+      result.success === true &&
+      result.action === "ask" &&
+      typeof result.hostname === "string" &&
+      expectedHostnames.has(result.hostname)
+    );
   } catch {
     return false;
   }
@@ -79,6 +140,14 @@ export async function POST(req: NextRequest) {
     req.headers.get("x-real-ip") ||
     "local";
 
+  const edgeAllowed = await checkEdgeRateLimit(ip);
+  if (!edgeAllowed) {
+    return NextResponse.json(
+      { ok: false, code: "ratelimit", error: "Too many requests. Please slow down and try again in a minute." },
+      { status: 429, headers: { "Retry-After": "60" } },
+    );
+  }
+
   const rate = checkRateLimit(ip);
   if (!rate.allowed) {
     return NextResponse.json(
@@ -99,6 +168,13 @@ export async function POST(req: NextRequest) {
   }
 
   const payload = (body && typeof body === "object" ? body : {}) as Record<string, unknown>;
+  const turnstileOk = await verifyTurnstileToken(payload.turnstileToken, ip);
+  if (!turnstileOk) {
+    return NextResponse.json(
+      { ok: false, code: "turnstile", error: "Bot verification failed. Please refresh and try again." },
+      { status: 403 },
+    );
+  }
   const question = sanitizeQuestion(payload.question);
   if (!question) {
     return NextResponse.json(
