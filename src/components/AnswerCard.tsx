@@ -166,9 +166,9 @@ export default function AnswerCard({
           </h3>
           <ol className="mt-2.5 space-y-2.5">
             {answer.steps.map((step, index) => (
-              <li key={index} className="flex items-baseline gap-2.5 text-[13px] leading-relaxed sm:gap-3 sm:text-sm">
+              <li key={index} className="flex items-start gap-2.5 text-[13px] leading-5 sm:gap-3 sm:text-sm">
                 <span
-                  className="flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-subtle text-[10px] font-semibold leading-none tabular-nums text-ink-2"
+                  className="mt-[1px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-subtle text-[10px] font-semibold leading-none tabular-nums text-ink-2"
                   aria-hidden
                 >
                   {index + 1}
