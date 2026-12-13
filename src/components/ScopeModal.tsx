@@ -20,6 +20,7 @@ export default function ScopeModal({ scope, onClose, lang }: Props) {
   const lastScopeRef = useRef<Scope | null>(scope);
   if (scope) lastScopeRef.current = scope;
   const activeScope = scope ?? lastScopeRef.current;
+  const dragProgress = Math.min(1, dragY / 320);
 
   useEffect(() => {
     if (!scope) return;
@@ -52,10 +53,13 @@ export default function ScopeModal({ scope, onClose, lang }: Props) {
         onClick={onClose}
         className="absolute inset-0 cursor-default bg-black/45"
         style={{
-          transition: "opacity 300ms ease-out, backdrop-filter 300ms ease-out, -webkit-backdrop-filter 300ms ease-out",
-          opacity: isVisible ? 1 : 0,
-          backdropFilter: isVisible ? "blur(6px)" : "blur(0px)",
-          WebkitBackdropFilter: isVisible ? "blur(6px)" : "blur(0px)",
+          transition:
+            dragY > 0
+              ? "none"
+              : "opacity 300ms ease-out, backdrop-filter 300ms ease-out, -webkit-backdrop-filter 300ms ease-out",
+          opacity: isVisible ? 1 - dragProgress * 0.85 : 0,
+          backdropFilter: `blur(${isVisible ? 6 * (1 - dragProgress) : 0}px)`,
+          WebkitBackdropFilter: `blur(${isVisible ? 6 * (1 - dragProgress) : 0}px)`,
         }}
       />
       <div

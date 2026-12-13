@@ -168,7 +168,7 @@ export default function AnswerCard({
             {answer.steps.map((step, index) => (
               <li key={index} className="flex gap-2.5 text-[13px] leading-relaxed sm:gap-3 sm:text-sm">
                 <span
-                  className="mt-[3px] flex h-[18px] w-[18px] shrink-0 items-center justify-center rounded-full bg-subtle text-[10px] font-semibold tabular-nums text-ink-2 sm:mt-[4px]"
+                  className="mt-[0.1em] flex h-[1.4em] w-[1.4em] shrink-0 items-center justify-center rounded-full bg-subtle text-[0.72em] font-semibold tabular-nums text-ink-2"
                   aria-hidden
                 >
                   {index + 1}

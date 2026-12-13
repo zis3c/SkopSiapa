@@ -45,6 +45,7 @@ export default function SettingsModal({
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [contentHeight, setContentHeight] = useState<number | undefined>(undefined);
   const [dragY, setDragY] = useState(0);
+  const dragProgress = Math.min(1, dragY / 360);
   const dragStartYRef = useRef<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
@@ -105,10 +106,13 @@ export default function SettingsModal({
         onClick={onClose}
         className="absolute inset-0 cursor-default bg-black/45"
         style={{
-          transition: "opacity 300ms ease-out, backdrop-filter 300ms ease-out, -webkit-backdrop-filter 300ms ease-out",
-          opacity: isVisible ? 1 : 0,
-          backdropFilter: isVisible ? "blur(6px)" : "blur(0px)",
-          WebkitBackdropFilter: isVisible ? "blur(6px)" : "blur(0px)",
+          transition:
+            dragY > 0
+              ? "none"
+              : "opacity 300ms ease-out, backdrop-filter 300ms ease-out, -webkit-backdrop-filter 300ms ease-out",
+          opacity: isVisible ? 1 - dragProgress * 0.85 : 0,
+          backdropFilter: `blur(${isVisible ? 6 * (1 - dragProgress) : 0}px)`,
+          WebkitBackdropFilter: `blur(${isVisible ? 6 * (1 - dragProgress) : 0}px)`,
         }}
       />
       <div
@@ -156,7 +160,7 @@ export default function SettingsModal({
               </button>
               <div className="min-w-0 flex-1 text-right sm:text-left">
                 <h2 id="settings-title" className="truncate text-sm font-semibold">
-                  {activeScope ? activeScope.name : "Clear chat history"}
+                  {activeScope ? (lang === "ms" ? activeScope.nameMs : activeScope.name) : t(lang, "Clear chat history", "Padam sejarah sembang")}
                 </h2>
               </div>
             </>
@@ -255,13 +259,14 @@ export default function SettingsModal({
             ) : activeScope ? (
               <RoleDetailView
                 scope={activeScope}
+                lang={lang}
                 onAskExample={(text) => {
                   onClose();
                   onAsk(text);
                 }}
               />
             ) : tab === "roles" ? (
-              <RolesTab onSelectScope={setActiveScope} />
+              <RolesTab lang={lang} onSelectScope={setActiveScope} />
             ) : (
               <ModelApiTab
                 apiInfo={apiInfo}
