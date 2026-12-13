@@ -5,6 +5,7 @@ import { ArrowLeft, Cpu, Layers, X } from "lucide-react";
 import { SCOPES, type Scope } from "@/lib/scopes";
 import { t, type Lang } from "@/lib/lang";
 import { useModalTransition } from "@/hooks/useModalTransition";
+import { useScrollFade } from "@/hooks/useScrollFade";
 import { RoleDetailView, RolesTab } from "./settings/RolesTab";
 import { ClearHistoryView, ModelApiTab, type ApiInfo } from "./settings/ModelApiTab";
 
@@ -42,7 +43,7 @@ export default function SettingsModal({
   const [activeScope, setActiveScope] = useState<Scope | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
   const { shouldRender, isVisible } = useModalTransition(isOpen, 340);
-  const contentRef = useRef<HTMLDivElement | null>(null);
+  const { ref: contentRef, canScrollDown, check: checkScrollFade } = useScrollFade<HTMLDivElement>();
   const [contentHeight, setContentHeight] = useState<number | undefined>(undefined);
   const [dragY, setDragY] = useState(0);
   const dragProgress = Math.min(1, dragY / 360);
@@ -83,10 +84,11 @@ export default function SettingsModal({
       if (next > 0) setContentHeight(next);
     };
     update();
+    checkScrollFade();
     const observer = new ResizeObserver(update);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [shouldRender, tab, activeScope, confirmClear]);
+  }, [shouldRender, tab, activeScope, confirmClear, checkScrollFade, contentRef]);
 
   if (!shouldRender) return null;
 
@@ -245,6 +247,7 @@ export default function SettingsModal({
         >
           <div
             ref={contentRef}
+            onScroll={checkScrollFade}
             className="max-h-[68dvh] overflow-y-auto px-5 pt-4 pb-[max(2rem,env(safe-area-inset-bottom))] sm:p-6"
           >
             {confirmClear ? (
@@ -277,6 +280,13 @@ export default function SettingsModal({
             )}
           </div>
         </div>
+
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 h-10 bg-gradient-to-t from-surface to-transparent transition-opacity duration-200 ${
+            canScrollDown ? "opacity-100" : "opacity-0"
+          }`}
+        />
       </div>
     </div>
   );

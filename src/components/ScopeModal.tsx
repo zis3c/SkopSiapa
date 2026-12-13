@@ -5,6 +5,7 @@ import { X } from "lucide-react";
 import { t, type Lang } from "@/lib/lang";
 import type { Scope } from "@/lib/scopes";
 import { useModalTransition } from "@/hooks/useModalTransition";
+import { useScrollFade } from "@/hooks/useScrollFade";
 
 type Props = {
   scope: Scope | null;
@@ -14,6 +15,7 @@ type Props = {
 
 export default function ScopeModal({ scope, onClose, lang }: Props) {
   const { shouldRender, isVisible } = useModalTransition(!!scope, 320);
+  const { ref: scrollRef, canScrollDown, check: checkScrollFade } = useScrollFade<HTMLDivElement>();
   const [dragY, setDragY] = useState(0);
   const [closingDrag, setClosingDrag] = useState(false);
   const dragStartYRef = useRef<number | null>(null);
@@ -38,6 +40,10 @@ export default function ScopeModal({ scope, onClose, lang }: Props) {
       previousFocus?.focus?.();
     };
   }, [scope, onClose]);
+
+  useEffect(() => {
+    if (scope) checkScrollFade();
+  }, [scope, checkScrollFade]);
 
   if (!shouldRender || !activeScope) return null;
 
@@ -128,7 +134,11 @@ export default function ScopeModal({ scope, onClose, lang }: Props) {
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-7 sm:py-6">
+        <div
+          ref={scrollRef}
+          onScroll={checkScrollFade}
+          className="min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-7 sm:py-6"
+        >
           <div className="rounded-2xl bg-subtle/70 px-3.5 py-2.5">
             <p className="text-[13px] leading-relaxed text-ink sm:text-sm">{activeScope.summary}</p>
           </div>
@@ -147,6 +157,13 @@ export default function ScopeModal({ scope, onClose, lang }: Props) {
             ))}
           </ol>
         </div>
+
+        <div
+          aria-hidden
+          className={`pointer-events-none absolute inset-x-0 bottom-0 z-10 h-10 bg-gradient-to-t from-surface to-transparent transition-opacity duration-200 ${
+            canScrollDown ? "opacity-100" : "opacity-0"
+          }`}
+        />
       </div>
     </div>
   );
