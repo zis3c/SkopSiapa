@@ -1,0 +1,5 @@
+Contact: https://github.com/zis3c/SkopSiapa/security/advisories/new
+Expires: 2027-12-31T00:00:00.000Z
+Preferred-Languages: en, ms
+Canonical: https://skopsiapa.zis3c.dev/.well-known/security.txt
+Policy: https://github.com/zis3c/SkopSiapa/blob/main/SECURITY.md

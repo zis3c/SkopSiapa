@@ -11,13 +11,15 @@
 [![Deploy](https://github.com/zis3c/SkopSiapa/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/zis3c/SkopSiapa/actions/workflows/deploy.yml)
 
 <p align="center">
-  <img src="src/app/icon.svg" alt="SkopSiapa" width="96" />
+  <img src="src/app/icon.png" alt="SkopSiapa" width="96" />
 </p>
 
 SkopSiapa is an AI task-routing assistant for **Persatuan Sains Teknologi dan Multimedia (STEM), Universiti Sultan Azlan Shah (USAS)**. Ask who should handle a task or an on-the-ground situation, and it names the MT or EXCO role that owns it, explains the match using the official 2026/2027 role scopes, and lists practical next steps. Open source under the MIT License.
 
 > [!IMPORTANT]
 > SkopSiapa is a reference tool for the society, not an official decision maker. Answers are guidance, and the Supreme Council (MT) makes the final call. It stores official role scopes only, never member personal data.
+
+![SkopSiapa answering who handles VIP protocol](docs/assets/screenshot.png)
 
 ## Features
 
@@ -50,6 +52,10 @@ SkopSiapa is an AI task-routing assistant for **Persatuan Sains Teknologi dan Mu
 3. The system prompt carries every official role scope and a strict JSON contract.
 4. The LLM streams reasoning and text through an OpenAI-compatible endpoint (OpenCode Go, `deepseek-v4.1-flash` by default).
 5. The server validates the final JSON against known role ids, then the UI renders the answer and stores it in localStorage. Repeated questions are served from the local cache.
+
+## Tutorial
+
+![SkopSiapa tutorial preview](docs/media/tutorial-preview.gif)
 
 ## Tech stack
 
@@ -93,7 +99,7 @@ npx wrangler secret bulk .dev.vars
 npm run deploy
 ```
 
-The custom domain and Worker name are configured in `wrangler.jsonc`. They currently use the legacy `skopsape` name from before the rename to SkopSiapa. See [Installation](docs/INSTALLATION.md) for the full checklist.
+The custom domain and Worker name are configured in `wrangler.jsonc`. See [Installation](docs/INSTALLATION.md) for the full checklist.
 
 ## Project structure
 
@@ -120,6 +126,7 @@ SkopSape/
 | [API reference](docs/API.md) | `GET` and `POST /api/ask`, NDJSON events, errors, and limits. |
 | [Contributing](CONTRIBUTING.md) | Setup, checks, commit style, and scope data rules. |
 | [Security policy](SECURITY.md) | Private vulnerability reporting. |
+| [Security audit](docs/SECURITY_AUDIT.md) | Dated audit, verified controls, and residual risks. |
 | [Code of Conduct](CODE_OF_CONDUCT.md) | Community expectations. |
 | [Changelog](CHANGELOG.md) | Release history. |
 
