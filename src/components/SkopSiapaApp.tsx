@@ -261,7 +261,7 @@ export default function SkopSiapaApp() {
       </aside>
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="flex h-14 shrink-0 items-center gap-1.5 px-2.5 md:px-4">
+        <header className="flex h-[calc(3.5rem_+_env(safe-area-inset-top))] shrink-0 items-center gap-1.5 px-2.5 pt-[env(safe-area-inset-top)] md:px-4">
           <button
             type="button"
             onClick={() => setIsMobileMenuOpen(true)}

@@ -96,7 +96,7 @@ export default function Sidebar({
 
   return (
     <div className="flex h-full flex-col bg-sidebar">
-      <div className="flex h-14 items-center gap-1.5 px-3.5">
+      <div className="flex h-[calc(3.5rem_+_env(safe-area-inset-top))] items-center gap-1.5 px-3.5 pt-[env(safe-area-inset-top)]">
         <Image
           src="/stem-logo.png"
           alt="Persatuan STEM USAS"
@@ -253,7 +253,7 @@ export default function Sidebar({
         </div>
       )}
 
-      <div className="flex items-center gap-1 border-t border-line px-2.5 py-2.5">
+      <div className="flex items-center gap-1 border-t border-line px-2.5 pt-2.5 pb-[max(0.625rem,env(safe-area-inset-bottom))]">
         <button
           type="button"
           onClick={onOpenSettings}
