@@ -1,0 +1,14 @@
+import StatusPage from "@/components/StatusPage";
+
+export default function NotFound() {
+  return (
+    <StatusPage
+      code="404"
+      title="Page not found"
+      message="The requested route does not exist or has been moved."
+      primaryHref="/"
+      primaryLabel="Home"
+      secondaryAction="back"
+    />
+  );
+}

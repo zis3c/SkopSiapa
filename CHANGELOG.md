@@ -1,0 +1,17 @@
+# Changelog
+
+All notable changes to SkopSiapa are recorded here. The format follows Keep a Changelog, and versions use semantic versioning.
+
+## [0.1.0] - 2026-12-13
+
+### Added
+
+- AI task routing across 12 official MT and EXCO roles, with reasons, confidence scores, and practical next steps.
+- Streaming NDJSON answers with a thinking block, token usage, and speed metadata.
+- Guardrails: role-id validation, prompt-injection detection, input limits, and a no-personal-data rule.
+- In-memory rate limit of 30 requests per hour per IP.
+- Client side threads, answer cache, and theme stored in localStorage. No database and no login.
+- Light and dark themes, mobile layout, keyboard support, and a settings inspector for roles and API details.
+- Cloudflare Workers deployment through OpenNext and Wrangler.
+- Unit tests for scope data, answer validation, caching, prompt assembly, and the LLM client.
+- Repository documentation, CI, security workflow, Dependabot, issue templates, Code of Conduct, and MIT license.
