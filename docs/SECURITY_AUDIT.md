@@ -64,7 +64,11 @@ Turnstile checks after deployment:
 
 - A request without a Turnstile token is rejected with 403 and code `turnstile`.
 - The widget script and challenge frame are allowed by CSP and load on the page.
-- A token minted by the widget for hostname `skopsiapa.zis3c.dev` and action `ask` is accepted.
+- In the real Chrome browser used for this audit, the widget issued a token (`1.` token prefix in the hidden `cf-turnstile-response` input) and a real question streamed a valid answer. Playwright and other automated browsers are challenged by Turnstile by design, so automated checks can show no token while a real browser works.
+
+Cloudflare Web Analytics note:
+
+- Cloudflare injects a Web Analytics beacon into proxied HTML. The CSP previously blocked it and produced a console error. The beacon hosts are now allowlisted (`static.cloudflareinsights.com` for script, `cloudflareinsights.com` for connect) so the zone's analytics work without console noise. Remove the allowlist if the zone owner disables Web Analytics and prefers to block the beacon.
 
 ## Cloudflare configuration observed
 
