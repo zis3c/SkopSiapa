@@ -57,8 +57,6 @@ SkopSiapa is an AI task-routing assistant for **Persatuan Sains Teknologi dan Mu
 
 ![SkopSiapa tutorial preview](docs/media/tutorial-preview.gif)
 
-Ask in plain language, see the owning MT or EXCO role with reasons, then open the full official scope. The full MP4 is rendered locally with Remotion and is not served by the site.
-
 ## Tech stack
 
 - Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4

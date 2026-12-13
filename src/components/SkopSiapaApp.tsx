@@ -9,6 +9,7 @@ import Composer from "./Composer";
 import AssistantMessage from "./AssistantMessage";
 import { TurnstileWidget } from "./TurnstileWidget";
 import { saveStorage, useChatSession } from "@/hooks/useChatSession";
+import { logConsoleBanner } from "@/lib/consoleBanner";
 import type { Scope } from "@/lib/scopes";
 
 const THEME_KEY = "skopsiapa_theme";
@@ -80,6 +81,7 @@ export default function SkopSiapaApp() {
     setIsOffline(!navigator.onLine);
     setSuggestions([...SUGGESTION_POOL].sort(() => Math.random() - 0.5).slice(0, 4));
     setIsReady(true);
+    logConsoleBanner();
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {

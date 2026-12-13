@@ -21,3 +21,4 @@ All notable changes to SkopSiapa are recorded here. The format follows Keep a Ch
 - Repository documentation, Code of Conduct, and MIT license.
 - README product screenshot and a Remotion tutorial with a GIF preview.
 - Security hardening: CSP and full header set, origin allowlist, 16 KB body cap, `no-store` API responses, Cloudflare Turnstile verification, a Workers rate limiting binding, prompt-injection normalization, `security.txt`, and a dated security audit.
+- GitHub hardening: secret scanning with push protection, Dependabot alerts and security updates, CodeQL default setup, dependency review for pull requests, private vulnerability reporting, repository topics and homepage, and a branded console signature.
