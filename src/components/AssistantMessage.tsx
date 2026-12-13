@@ -22,7 +22,7 @@ type Props = {
   isNew: boolean;
   isLast: boolean;
   isBusy: boolean;
-  onSelectScope: (scope: Scope) => void;
+  onSelectScope: (scope: Scope, lang: Lang) => void;
   onRegenerate: () => void;
 };
 
@@ -50,7 +50,7 @@ function AssistantMessage({
   const isTyping = isStreaming || !finished;
   const isThinkingActive = message.status === "connecting" || message.status === "thinking";
   const isComplete = !isTyping && message.status === "done";
-  const isMalay = lang === "ms";
+  const msgLang = message.lang ?? lang;
 
   return (
     <article
@@ -72,7 +72,7 @@ function AssistantMessage({
             startedAt={message.startedAt}
             thinkingMs={message.thinkingMs ?? message.meta?.thinkingMs}
             fromCache={message.fromCache}
-            lang={lang}
+            lang={msgLang}
           />
         ) : (
           <span className="inline-block text-[13px] font-medium text-muted">SkopSiapa</span>
@@ -84,7 +84,7 @@ function AssistantMessage({
             answer={displayAnswer}
             isTyping={isTyping && !isThinkingActive}
             isComplete={isComplete}
-            isMalay={isMalay}
+            lang={msgLang}
             onSelectScope={onSelectScope}
           />
         )}
@@ -112,7 +112,7 @@ function AssistantMessage({
             message={message}
             isLast={isLast}
             isBusy={isBusy}
-            lang={lang}
+            lang={msgLang}
             onRegenerate={onRegenerate}
           />
         )}

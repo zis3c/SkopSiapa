@@ -1,4 +1,8 @@
-const CACHE_NAME = "skopsiapa-offline-v4";
+const CACHE_NAME = "skopsiapa-offline-v5";
+
+// 64px version of /stem-logo.png, inlined so the offline page needs no network.
+const LOGO_URI =
+  "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAYAAACqaXHeAAAAAXNSR0IArs4c6QAAAARnQU1BAACxjwv8YQUAAAAJcEhZcwAADsMAAA7DAcdvqGQAAAMfSURBVHhe7ZddTxNBFIa3u22XdinKR2xoDCZC/MDolTd6ryGK8C9IvPA3mBhIMGrCzzBGVArdnW0ppWCMQQ1XxjuvMBgv1GiUwu7MMbO7bbfTxQC2tZDzJG96Zjqzc8703dmtJCEIgiAIgiAIgiAIgiAIgiCIA8sPDVrF/nHL6B+3zNQty0xWRfpGWbbvpkWSo5WYy/BEkk4fyya9Me64apwcda/jxixX+1ke67S5Kuv64or8uXlxNjVmLafGtgqDQ2Jde2Yn02nAugyQVwCWFIA8j712Jfb3BfU3SU4+nnhclvO9ArAqA3yQwdYTRKxrz/x60XWZmtENWJKAzUkAaa4QwHzIiZnTbo2C1+J5uLk4mpcAchLAsgSUhL+wfHymRPrPiXXti625k0OWHv0IBWcTGEuHGEtLzI194u2gPn87SOK8oDk1fXz9WkFGAv4jwaIMjKjrNtHu/Eif6RNrOTC/08MDthl7z3e2ZhN2TTKg3QSBIQEUJaAZxaZmx/OSnrgh5t4wfs5eOmGTjjVYCXE71iXTKlVtHgJqhD9TEnu0bXRfEPNtCuzl1YStdyzxXQ90QcNUtne1DxZ8Njej72wSu/2dDPeIOTYdpo+o1IjNw4rcOCfseo9Xbc70sEUN9ZlF4iNiTi0HAGRLjz2GvO92EA+zusIC2jV9vkONn+jc5kXH5ptUVx9uG8nW2Hw/UD3+iidaV9QB5di8IDnPckrCjs1h9WK3uG7bQHXtXiMOxeppLluURGYt0vX/bb4XaEabPNAGzPlOc25zXdmkpvqglO05L67R1lBdm+IFlIuqu8cD2hWbL8pAjchb1+YD7Wvzv0FJYsp9GoTqixUExLO5Lu9QI/LUMruui9c7dDBDm4SitwFBRXObL1ZeWj5Rot6HQu+/vZu3E8Eb4L2bc5vn+Lt5dM024xPfCqeOi/MPPTVnQNnm/J+YrmxToj6xiHZNnHOkgIw2DSveaV7gNo9sUDM2XTJ6z4pjjyT2QuddeK0AJeob2+yc+Jo7fUwcc6RhuVTvznL3FbEfQRAEQRAEQRAEQRAEQRAEQdqTPyW/YIjsXe/GAAAAAElFTkSuQmCC";
 
 const OFFLINE_HTML = `<!doctype html>
 <html lang="en">
@@ -6,6 +10,7 @@ const OFFLINE_HTML = `<!doctype html>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <meta name="theme-color" content="#181816" />
+  <link rel="icon" type="image/png" href="${LOGO_URI}" />
   <title>You're Offline</title>
   <style>
     :root { color-scheme: dark light; }
@@ -159,9 +164,7 @@ const OFFLINE_HTML = `<!doctype html>
 </head>
 <body>
   <a href="/" class="brand">
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="#e2a647" aria-hidden="true">
-      <path d="M3 3L21 12L3 21L7.4 12L3 3Z" />
-    </svg>
+    <img src="${LOGO_URI}" width="22" height="22" alt="" />
     <span>SkopSiapa</span>
   </a>
 

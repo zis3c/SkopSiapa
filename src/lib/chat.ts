@@ -1,4 +1,5 @@
 import type { Answer } from "./answer";
+import type { Lang } from "./lang";
 import { getScope } from "./scopes";
 
 export type AssistantStatus = "connecting" | "thinking" | "writing" | "done" | "stopped" | "error";
@@ -26,6 +27,7 @@ export type AssistantMessage = {
   id: number;
   sender: "ai";
   question: string;
+  lang?: Lang;
   document?: { name: string; content: string };
   status: AssistantStatus;
   startedAt: number;

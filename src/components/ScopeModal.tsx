@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import { t, type Lang } from "@/lib/lang";
+import { SCOPE_MS } from "@/lib/scopeMs";
 import type { Scope } from "@/lib/scopes";
 import { useModalTransition } from "@/hooks/useModalTransition";
 import { useScrollFade } from "@/hooks/useScrollFade";
@@ -22,7 +23,10 @@ export default function ScopeModal({ scope, onClose, lang }: Props) {
   const closeRef = useRef<HTMLButtonElement>(null);
   const lastScopeRef = useRef<Scope | null>(scope);
   if (scope) lastScopeRef.current = scope;
+  const lastLangRef = useRef<Lang>(lang);
+  if (scope) lastLangRef.current = lang;
   const activeScope = scope ?? lastScopeRef.current;
+  const activeLang = scope ? lang : lastLangRef.current;
   const dragProgress = Math.min(1, dragY / 320);
 
   useEffect(() => {
@@ -47,6 +51,12 @@ export default function ScopeModal({ scope, onClose, lang }: Props) {
 
   if (!shouldRender || !activeScope) return null;
 
+  const ms = SCOPE_MS[activeScope.id];
+  const content =
+    activeLang === "ms" && ms
+      ? ms
+      : { summary: activeScope.summary, tasks: activeScope.tasks };
+
   return (
     <div
       className="fixed inset-0 z-50 flex items-end justify-center sm:items-center sm:p-8"
@@ -56,7 +66,7 @@ export default function ScopeModal({ scope, onClose, lang }: Props) {
     >
       <button
         type="button"
-            aria-label={t(lang, "Close", "Tutup")}
+            aria-label={t(activeLang, "Close", "Tutup")}
         tabIndex={-1}
         onClick={onClose}
         className="absolute inset-0 cursor-default bg-black/45"
@@ -116,18 +126,18 @@ export default function ScopeModal({ scope, onClose, lang }: Props) {
           <div className="min-w-0 flex-1">
             <p className="text-xs text-muted">
               {activeScope.group === "MT"
-                ? t(lang, "Supreme Council (MT)", "Majlis Tertinggi (MT)")
-                : t(lang, "EXCO Bureau", "Biro EXCO")}
+                ? t(activeLang, "Supreme Council (MT)", "Majlis Tertinggi (MT)")
+                : t(activeLang, "EXCO Bureau", "Biro EXCO")}
             </p>
             <h2 id="scope-modal-title" className="mt-0.5 text-base font-semibold leading-snug sm:text-lg">
-              {lang === "ms" ? activeScope.nameMs : activeScope.name}
+              {activeLang === "ms" ? activeScope.nameMs : activeScope.name}
             </h2>
           </div>
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
-        aria-label={t(lang, "Close", "Tutup")}
+        aria-label={t(activeLang, "Close", "Tutup")}
             className="-mr-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-muted transition-all duration-200 hover:bg-hover hover:text-ink active:scale-95"
           >
             <X size={18} />
@@ -140,14 +150,14 @@ export default function ScopeModal({ scope, onClose, lang }: Props) {
           className="min-h-0 flex-1 overflow-y-auto px-6 pt-5 pb-[max(2rem,env(safe-area-inset-bottom))] sm:px-7 sm:py-6"
         >
           <div className="rounded-2xl bg-subtle/70 px-3.5 py-2.5">
-            <p className="text-[13px] leading-relaxed text-ink sm:text-sm">{activeScope.summary}</p>
+            <p className="text-[13px] leading-relaxed text-ink sm:text-sm">{content.summary}</p>
           </div>
 
           <h3 className="mt-4 text-[11px] font-medium uppercase tracking-wider text-muted">
-            {t(lang, "Responsibilities", "Tanggungjawab")}
+            {t(activeLang, "Responsibilities", "Tanggungjawab")}
           </h3>
           <ol className="mt-2.5 space-y-2">
-            {activeScope.tasks.map((task, idx) => (
+            {content.tasks.map((task, idx) => (
               <li key={task} className="flex gap-2.5 text-[13px] leading-relaxed text-ink-2 sm:text-sm">
                 <span className="mt-[2px] font-mono text-[11px] font-semibold text-muted tabular-nums">
                   {String(idx + 1).padStart(2, "0")}

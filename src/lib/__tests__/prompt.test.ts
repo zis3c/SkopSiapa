@@ -7,7 +7,7 @@ describe("system prompt", () => {
     const p = buildSystemPrompt();
     for (const s of SCOPES) expect(p).toContain(s.id);
     expect(p).toContain("JSON");
-    expect(p).toContain("DYNAMIC LANGUAGE");
+    expect(p).toContain("LANGUAGE RULE");
     expect(p).toContain("personal information");
     expect(p).toContain("NEVER");
     expect(p).toContain("<question>");

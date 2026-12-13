@@ -2,6 +2,7 @@
 
 import { Info } from "lucide-react";
 import { getScope, SCOPES, type Scope } from "@/lib/scopes";
+import { t, type Lang } from "@/lib/lang";
 import type { PartialAnswer } from "@/lib/answer";
 
 const ROLE_PATTERN = new RegExp(
@@ -42,15 +43,15 @@ type Props = {
   answer: PartialAnswer;
   isTyping: boolean;
   isComplete: boolean;
-  isMalay?: boolean;
-  onSelectScope: (scope: Scope) => void;
+  lang: Lang;
+  onSelectScope: (scope: Scope, lang: Lang) => void;
 };
 
 export default function AnswerCard({
   answer,
   isTyping,
   isComplete,
-  isMalay = false,
+  lang,
   onSelectScope,
 }: Props) {
   const cards = answer.recommendations
@@ -74,9 +75,11 @@ export default function AnswerCard({
   if (cards.length === 0 && (isComplete || answer.note)) {
     const text =
       answer.note ||
-      (isMalay
-        ? "Saya SkopSiapa, pembantu AI untuk rujukan skop kerja MT dan EXCO Persatuan STEM USAS yang disediakan untuk Madam Yan bagi Sem 1 2026/2027."
-        : "I am SkopSiapa, the AI assistant for Persatuan STEM USAS task and role routing prepared for Madam Yan for Sem 1 2026/2027.");
+      t(
+        lang,
+        "I am SkopSiapa, the AI assistant for Persatuan STEM USAS task and role routing prepared for Madam Yan for Sem 1 2026/2027.",
+        "Saya SkopSiapa, pembantu AI untuk rujukan skop kerja MT dan EXCO Persatuan STEM USAS yang disediakan untuk Madam Yan bagi Sem 1 2026/2027.",
+      );
     return (
       <p className={`enter text-[13px] leading-relaxed text-ink sm:text-[15px]${cursorClass("note")}`}>
         {renderWithBoldRoles(text)}
@@ -84,9 +87,9 @@ export default function AnswerCard({
     );
   }
 
-  const roleName = (s: Scope) => (isMalay ? s.nameMs : s.name);
+  const roleName = (s: Scope) => (lang === "ms" ? s.nameMs : s.name);
   const groupLabel = (g: Scope["group"]) =>
-    g === "MT" ? (isMalay ? "Majlis Tertinggi (MT)" : "Supreme Council (MT)") : "EXCO";
+    g === "MT" ? t(lang, "Supreme Council (MT)", "Majlis Tertinggi (MT)") : "EXCO";
 
   return (
     <div className="space-y-5">
@@ -96,13 +99,13 @@ export default function AnswerCard({
         <section className="enter">
           <button
             type="button"
-            onClick={() => onSelectScope(primary.info)}
+            onClick={() => onSelectScope(primary.info, lang)}
             className="group w-full rounded-2xl border border-line bg-surface p-4 text-left transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-0.5 hover:border-line-strong active:scale-[0.995]"
           >
             <div className="flex items-start gap-3">
               <div className="min-w-0 flex-1">
                 <p className="text-xs text-muted">
-                  {isMalay ? "Cadangan utama" : "Primary recommendation"} · {groupLabel(primary.info.group)}
+                  {t(lang, "Primary recommendation", "Cadangan utama")} · {groupLabel(primary.info.group)}
                 </p>
                 <p className="mt-0.5 text-[13px] font-semibold leading-snug sm:text-sm">
                   {roleName(primary.info)}
@@ -120,7 +123,7 @@ export default function AnswerCard({
               {renderWithBoldRoles(cleanReason(primary.reason, primary.info))}
             </p>
             <p className="mt-2.5 text-[11px] font-medium text-muted transition-colors group-hover:text-ink sm:mt-3 sm:text-xs">
-              {isMalay ? "Lihat skop kerja penuh" : "View full role scope"}
+              {t(lang, "View full role scope", "Lihat skop kerja penuh")}
             </p>
           </button>
         </section>
@@ -129,14 +132,14 @@ export default function AnswerCard({
       {secondary.length > 0 && (
         <section className="enter">
           <h3 className="text-xs font-medium text-muted">
-            {isMalay ? "Juga berkaitan" : "Also relevant"}
+            {t(lang, "Also relevant", "Juga berkaitan")}
           </h3>
           <ul className="mt-2 divide-y divide-line overflow-hidden rounded-2xl border border-line">
             {secondary.map((item) => (
               <li key={item.scope}>
                 <button
                   type="button"
-                  onClick={() => onSelectScope(item.info)}
+                  onClick={() => onSelectScope(item.info, lang)}
                   className="w-full px-4 py-3 text-left transition-colors duration-200 hover:bg-subtle"
                 >
                   <span className="flex items-center gap-3">
@@ -162,7 +165,7 @@ export default function AnswerCard({
       {answer.steps.length > 0 && (
         <section className="enter">
           <h3 className="text-xs font-medium text-muted">
-            {isMalay ? "Langkah seterusnya" : "Next steps"}
+            {t(lang, "Next steps", "Langkah seterusnya")}
           </h3>
           <ol className="mt-2.5 space-y-2.5">
             {answer.steps.map((step, index) => (

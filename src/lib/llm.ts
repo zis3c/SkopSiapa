@@ -64,8 +64,8 @@ function buildMessages(
           role: "system",
           content:
             language === "ms"
-              ? "Preferred reply language: Bahasa Melayu. Use the Malay role names in every reason, step, and note."
-              : "Preferred reply language: English. Use the English role names in every reason, step, and note.",
+              ? "Preferred reply language: Bahasa Melayu only. Use the Malay role names in every reason, step, and note. Do not reply in any other language."
+              : "Preferred reply language: English only. Use the English role names in every reason, step, and note. Do not reply in any other language.",
         },
       ]
     : [];

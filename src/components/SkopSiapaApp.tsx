@@ -50,7 +50,7 @@ export default function SkopSiapaApp() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(true);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [selectedScope, setSelectedScope] = useState<Scope | null>(null);
+  const [selectedScope, setSelectedScope] = useState<{ scope: Scope; lang: Lang } | null>(null);
   const [apiInfo, setApiInfo] = useState<ApiInfo | null>(null);
   const [theme, setTheme] = useState<Theme>("light");
   const [lang, setLang] = useState<Lang>("en");
@@ -376,7 +376,7 @@ export default function SkopSiapaApp() {
                         isNew={newMessageIdsRef.current.has(msg.id)}
                         isLast={msg.id === lastMessageId}
                         isBusy={isBusy}
-                        onSelectScope={setSelectedScope}
+                        onSelectScope={(scope, scopeLang) => setSelectedScope({ scope, lang: scopeLang })}
                         onRegenerate={regenerateLast}
                       />
                     )}
@@ -471,7 +471,7 @@ export default function SkopSiapaApp() {
         onClearAll={clearAllHistory}
       />
 
-      <ScopeModal lang={lang} scope={selectedScope} onClose={() => setSelectedScope(null)} />
+      <ScopeModal lang={selectedScope?.lang ?? lang} scope={selectedScope?.scope ?? null} onClose={() => setSelectedScope(null)} />
     </div>
   );
 }

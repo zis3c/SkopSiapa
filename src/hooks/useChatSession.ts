@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { buildCacheKey } from "@/lib/answer";
 import { findCachedAnswer, readCache, upsertCache } from "@/lib/cache";
-import { loadLang } from "@/lib/lang";
+import { detectLang } from "@/lib/lang";
 import {
   readNdjson,
   summarizeAnswer,
@@ -15,7 +15,7 @@ import {
 } from "@/lib/chat";
 
 const THREADS_KEY = "skopsiapa_threads_v1";
-const CACHE_KEY = "skopsiapa_cache_v1";
+const CACHE_KEY = "skopsiapa_cache_v2";
 
 function normalizeMessages(rawList: unknown[]): ChatMessage[] {
   return rawList
@@ -123,6 +123,8 @@ export function useChatSession(isReady: boolean, onAfterFinish?: () => void) {
       const question = rawInput.trim().slice(0, 500);
       if (!question || abortControllerRef.current) return;
 
+      const replyLang = detectLang(question);
+
       if (!activeThreadIdRef.current) setActiveThreadId(`chat-${Date.now()}`);
 
       const history = messagesRef.current
@@ -140,6 +142,7 @@ export function useChatSession(isReady: boolean, onAfterFinish?: () => void) {
         id: assistantId,
         sender: "ai",
         question,
+        lang: replyLang,
         status: "connecting",
         startedAt,
         rawText: "",
@@ -217,7 +220,7 @@ export function useChatSession(isReady: boolean, onAfterFinish?: () => void) {
         const res = await fetch("/api/ask", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question, history, language: loadLang() }),
+          body: JSON.stringify({ question, history, language: replyLang }),
           signal: controller.signal,
         });
         if (!res.ok) {
