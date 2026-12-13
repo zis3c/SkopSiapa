@@ -23,3 +23,9 @@ All notable changes to SkopSiapa are recorded here. The format follows Keep a Ch
 - Security hardening: CSP and full header set, origin allowlist, 16 KB body cap, `no-store` API responses, a Workers rate limiting binding, prompt-injection normalization, `security.txt`, and a dated security audit.
 - GitHub hardening: secret scanning with push protection, Dependabot alerts and security updates, CodeQL default setup, dependency review for pull requests, private vulnerability reporting, repository topics and homepage, and a branded console signature.
 - Cleared the build-tool advisory by overriding `terser` to ^5.51.3, so `npm audit` reports 0 vulnerabilities.
+
+### Fixed
+
+- iOS standalone PWA content no longer touches the notch or home indicator: headers, mobile drawer, and footer respect safe-area insets.
+- Scrollable modal sheets show a bottom fade while more content remains below.
+- Larger mobile tap targets and a compact empty state on small screens.
