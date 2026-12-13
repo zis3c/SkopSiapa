@@ -93,7 +93,7 @@ npx wrangler secret bulk .dev.vars
 npm run deploy
 ```
 
-The custom domain and Worker name are configured in `wrangler.jsonc`. They currently use the legacy `skopsape` name from before the rename to SkopSiapa. See [Installation](docs/INSTALLATION.md) for the full checklist.
+The custom domain and Worker name are configured in `wrangler.jsonc`. See [Installation](docs/INSTALLATION.md) for the full checklist.
 
 ## Project structure
 

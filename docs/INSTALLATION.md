@@ -66,10 +66,10 @@ npx wrangler secret bulk .dev.vars
 npm run deploy
 ```
 
-`wrangler.jsonc` sets the Worker name and the custom domain route. They currently keep the legacy `skopsape` name used before the rename to SkopSiapa. Update both values together if you rename the Worker:
+`wrangler.jsonc` sets the Worker name and the custom domain route. Update both values together if you rename the Worker:
 
-- `name`: Worker name
-- `routes[0].pattern`: custom domain, for example `skopsiapa.zis3c.dev`
+- `name`: Worker name, currently `skopsiapa`
+- `routes[0].pattern`: custom domain, currently `skopsiapa.zis3c.dev`
 
 After the first deploy, confirm the domain is attached in the Cloudflare dashboard under Workers & Pages, then open the site and ask one question to verify the provider key.
 

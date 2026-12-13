@@ -11,13 +11,13 @@ const logo = Space_Grotesk({
   display: "swap",
 });
 
-const SITE_URL = "https://skopsape.zis3c.dev";
+const SITE_URL = "https://skopsiapa.zis3c.dev";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
   title: {
     default: "SkopSiapa",
-    template: "%s | SkopSiapa",
+    template: "%s - SkopSiapa",
   },
   description:
     "Ask who should handle any task. SkopSiapa matches responsibilities to MT or EXCO roles based on the official Persatuan STEM USAS Sem 1 2026/2027 charter.",
