@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { buildCacheKey } from "@/lib/answer";
 import { findCachedAnswer, readCache, upsertCache } from "@/lib/cache";
+import { loadLang } from "@/lib/lang";
 import {
   readNdjson,
   summarizeAnswer,
@@ -216,7 +217,7 @@ export function useChatSession(isReady: boolean, onAfterFinish?: () => void) {
         const res = await fetch("/api/ask", {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ question, history }),
+          body: JSON.stringify({ question, history, language: loadLang() }),
           signal: controller.signal,
         });
         if (!res.ok) {

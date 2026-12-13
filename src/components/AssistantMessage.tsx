@@ -14,8 +14,10 @@ import {
 import ThinkingBlock from "./ThinkingBlock";
 import AnswerCard from "./AnswerCard";
 import { useTypewriter } from "@/hooks/useChatTimers";
+import { t, type Lang } from "@/lib/lang";
 
 type Props = {
+  lang: Lang;
   message: AssistantMessageType;
   isNew: boolean;
   isLast: boolean;
@@ -25,6 +27,7 @@ type Props = {
 };
 
 function AssistantMessage({
+  lang,
   message,
   isNew,
   isLast,
@@ -47,14 +50,11 @@ function AssistantMessage({
   const isTyping = isStreaming || !finished;
   const isThinkingActive = message.status === "connecting" || message.status === "thinking";
   const isComplete = !isTyping && message.status === "done";
-  const sampleText = `${displayAnswer?.recommendations[0]?.reason ?? ""} ${displayAnswer?.note ?? ""} ${message.question}`;
-  const isMalay = /\b(sapa|siapa|urus|untuk|kerja|program|saya|awak|kau|yg|yang|tak|tanya|persatuan)\b/i.test(
-    sampleText,
-  );
+  const isMalay = lang === "ms";
 
   return (
     <article
-      className="grid grid-cols-[22px_minmax(0,1fr)] items-start gap-x-2.5 gap-y-2.5 sm:gap-x-3.5"
+      className="grid grid-cols-[22px_minmax(0,1fr)] items-start gap-x-1.5 gap-y-2 sm:gap-x-2"
       aria-busy={isTyping}
     >
       <Image
@@ -72,6 +72,7 @@ function AssistantMessage({
             startedAt={message.startedAt}
             thinkingMs={message.thinkingMs ?? message.meta?.thinkingMs}
             fromCache={message.fromCache}
+            lang={lang}
           />
         ) : (
           <span className="inline-block text-[13px] font-medium text-muted">SkopSiapa</span>
@@ -97,12 +98,13 @@ function AssistantMessage({
             code={message.errorCode}
             message={message.errorMessage}
             isBusy={isBusy}
+            lang={lang}
             onRetry={onRegenerate}
           />
         )}
 
         {message.status === "stopped" && !isTyping && (
-          <p className="text-[13px] text-muted">Stopped before completion.</p>
+          <p className="text-[13px] text-muted">{t(lang, "Stopped before completion.", "Dihentikan sebelum selesai.")}</p>
         )}
 
         {!isTyping && (message.status === "done" || message.status === "stopped") && (
@@ -110,6 +112,7 @@ function AssistantMessage({
             message={message}
             isLast={isLast}
             isBusy={isBusy}
+            lang={lang}
             onRegenerate={onRegenerate}
           />
         )}
@@ -122,23 +125,25 @@ function ErrorCard({
   code,
   message,
   isBusy,
+  lang,
   onRetry,
 }: {
   code?: AssistantMessageType["errorCode"];
   message?: string;
   isBusy: boolean;
+  lang: Lang;
   onRetry: () => void;
 }) {
   const title =
     code === "offline"
-      ? "No internet connection"
+      ? t(lang, "No internet connection", "Tiada sambungan internet")
       : code === "guardrail"
-        ? "Blocked by safety guardrails"
+        ? t(lang, "Blocked by safety guardrails", "Disekat oleh guardrail keselamatan")
         : code === "ratelimit"
-          ? "Too many requests"
+          ? t(lang, "Too many requests", "Terlalu banyak permintaan")
           : code === "llm"
-            ? "AI service unavailable"
-            : "Could not get a response";
+            ? t(lang, "AI service unavailable", "Perkhidmatan AI tidak tersedia")
+            : t(lang, "Could not get a response", "Tidak dapat jawapan");
   const Icon =
     code === "offline"
       ? WifiOff
@@ -155,7 +160,7 @@ function ErrorCard({
         <p className="text-sm font-medium">{title}</p>
       </div>
       <p className="mt-1 text-sm leading-relaxed text-ink-2">
-        {message || "An unexpected error occurred. Please try again."}
+        {message || t(lang, "An unexpected error occurred. Please try again.", "Ralat tidak dijangka berlaku. Cuba lagi.")}
       </p>
       <button
         type="button"
@@ -164,7 +169,7 @@ function ErrorCard({
         className="mt-3 inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-line-strong bg-surface px-3 text-sm font-medium transition-all duration-200 hover:bg-hover active:scale-95 disabled:opacity-50"
       >
         <RotateCcw size={14} aria-hidden />
-        Try again
+        {t(lang, "Try again", "Cuba lagi")}
       </button>
     </div>
   );
@@ -174,11 +179,13 @@ function MetaBar({
   message,
   isLast,
   isBusy,
+  lang,
   onRegenerate,
 }: {
   message: AssistantMessageType;
   isLast: boolean;
   isBusy: boolean;
+  lang: Lang;
   onRegenerate: () => void;
 }) {
   const [copied, setCopied] = useState(false);
@@ -228,17 +235,17 @@ function MetaBar({
         <dl className="ml-1.5 hidden flex-wrap items-center gap-x-2.5 gap-y-1 text-xs tabular-nums text-muted sm:flex">
           {message.fromCache ? (
             <div className="flex gap-1">
-              <dt>Cached</dt>
+              <dt>{t(lang, "Cached", "Cache")}</dt>
               <dd className="sr-only">yes</dd>
             </div>
           ) : (
             <>
               <div className="flex gap-1" title="Time from submit until answer started streaming">
-                <dt>Thought</dt>
+                <dt>{t(lang, "Thought", "Fikir")}</dt>
                 <dd className="text-ink-2">{formatDuration(meta.thinkingMs)}</dd>
               </div>
               <div className="flex gap-1" title="Total response time">
-                <dt>Total</dt>
+                <dt>{t(lang, "Total", "Jumlah")}</dt>
                 <dd className="text-ink-2">{formatDuration(meta.totalMs)}</dd>
               </div>
               <div

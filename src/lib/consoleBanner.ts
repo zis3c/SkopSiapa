@@ -1,10 +1,12 @@
-import { version } from "../../package.json";
+
+
+const commit = process.env.NEXT_PUBLIC_COMMIT_SHA || "dev";
 
 const MONO = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
 /**
  * Styled console signature printed once when Inspect Element opens.
- * Three chips in the FYP style, brand colors, no extra noise.
+ * Three chips in the FYP style, with the app version and commit.
  */
 export function logConsoleBanner(): void {
   if (typeof console === "undefined" || typeof window === "undefined") return;
@@ -17,7 +19,7 @@ export function logConsoleBanner(): void {
   const meta = `background:#2b2a27;color:#c9c6be;font-weight:600;font-size:11px;padding:3px 8px;border:1px solid rgba(148,163,184,0.25);border-left:none;border-radius:0 4px 4px 0;font-family:${MONO};`;
 
   console.log(
-    `%cSkopSiapa%cTASK ROUTING FOR STEM USAS%cv${version} | skopsiapa.zis3c.dev`,
+    `%cSkopSiapa%cTASK ROUTING FOR STEM USAS%cgit:${commit}`,
     brand,
     label,
     meta,

@@ -9,22 +9,37 @@ import Composer from "./Composer";
 import AssistantMessage from "./AssistantMessage";
 import { saveStorage, useChatSession } from "@/hooks/useChatSession";
 import { logConsoleBanner } from "@/lib/consoleBanner";
+import { loadLang, saveLang, t, type Lang } from "@/lib/lang";
 import type { Scope } from "@/lib/scopes";
 
 const THEME_KEY = "skopsiapa_theme";
 
-const SUGGESTION_POOL = [
-  "Who handles event posters?",
-  "Someone fell sick, who handles?",
-  "Who manages sales booths?",
-  "Who handles VIP protocol?",
-  "Sapa buat video montaj?",
-  "Sapa urus tuntutan resit?",
-  "Who sets up PA & venue?",
-  "Sapa urus surat jemputan?",
-  "Who handles club partnerships?",
-  "Sapa jaga pendaftaran acara?",
-];
+const SUGGESTIONS: Record<Lang, string[]> = {
+  en: [
+    "Who handles event posters?",
+    "Someone fell sick, who handles?",
+    "Who manages sales booths?",
+    "Who handles VIP protocol?",
+    "Who sets up PA & venue?",
+    "Who handles club partnerships?",
+    "Sapa jaga pendaftaran acara?",
+    "Sapa urus surat jemputan?",
+  ],
+  ms: [
+    "Sapa urus poster program?",
+    "Kalau ada yang sakit, sapa urus?",
+    "Sapa urus gerai jualan?",
+    "Sapa urus protokol VIP?",
+    "Sapa setup PA dan venue?",
+    "Sapa urus kerjasama kelab?",
+    "Sapa jaga pendaftaran acara?",
+    "Sapa urus surat jemputan?",
+  ],
+};
+
+function pickSuggestions(lang: Lang): string[] {
+  return [...SUGGESTIONS[lang]].sort(() => Math.random() - 0.5).slice(0, 4);
+}
 
 type Theme = "light" | "dark";
 
@@ -38,8 +53,9 @@ export default function SkopSiapaApp() {
   const [selectedScope, setSelectedScope] = useState<Scope | null>(null);
   const [apiInfo, setApiInfo] = useState<ApiInfo | null>(null);
   const [theme, setTheme] = useState<Theme>("light");
+  const [lang, setLang] = useState<Lang>("en");
   const [isAtBottom, setIsAtBottom] = useState(true);
-  const [suggestions, setSuggestions] = useState<string[]>(() => SUGGESTION_POOL.slice(0, 4));
+  const [suggestions, setSuggestions] = useState<string[]>(() => pickSuggestions("en"));
 
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -67,7 +83,7 @@ export default function SkopSiapaApp() {
   useEffect(() => {
     setTheme(window.document.documentElement.dataset.theme === "dark" ? "dark" : "light");
     setIsOffline(!navigator.onLine);
-    setSuggestions([...SUGGESTION_POOL].sort(() => Math.random() - 0.5).slice(0, 4));
+    const initialLang = loadLang(); setLang(initialLang); document.documentElement.lang = initialLang; setSuggestions(pickSuggestions(initialLang));
     setIsReady(true);
     logConsoleBanner();
 
@@ -186,9 +202,17 @@ export default function SkopSiapaApp() {
   const headerTitle = messages.find((m) => m.sender === "user")?.text;
   const lastMessageId = messages.at(-1)?.id;
 
+  const handleLanguageChange = useCallback((next: Lang) => {
+    setLang(next);
+    saveLang(next);
+    document.documentElement.lang = next === "ms" ? "ms" : "en";
+    setSuggestions(pickSuggestions(next));
+  }, []);
+
   const composer = (
     <Composer
       ref={inputRef}
+      lang={lang}
       value={input}
       onChange={setInput}
       modelName={apiInfo?.model}
@@ -209,7 +233,7 @@ export default function SkopSiapaApp() {
         }`}
       >
         <div className="h-full w-64">
-          <Sidebar
+          <Sidebar lang={lang}
             theme={theme}
             threads={threads}
             activeThreadId={activeThreadId}
@@ -260,8 +284,8 @@ export default function SkopSiapaApp() {
             <button
               type="button"
               onClick={handleNewChat}
-              aria-label="New chat"
-              title="New chat"
+              aria-label={t(lang, "New chat", "Sembang baharu")}
+              title={t(lang, "New chat", "Sembang baharu")}
               className="flex h-8 w-8 items-center justify-center rounded-xl text-ink transition-all duration-200 hover:bg-hover active:scale-95 md:hidden"
             >
               <SquarePen size={18} />
@@ -275,7 +299,7 @@ export default function SkopSiapaApp() {
             className="enter mx-auto mb-2 flex items-center gap-2 rounded-full border border-danger/30 bg-danger-soft px-3.5 py-1 text-xs font-medium text-danger"
           >
             <WifiOff size={13} aria-hidden />
-            No internet connection
+            {t(lang, "No internet connection", "Tiada sambungan internet")}
           </div>
         )}
 
@@ -298,20 +322,20 @@ export default function SkopSiapaApp() {
               <div className="mx-auto w-full max-w-2xl pb-1">
                 <div className="enter flex flex-col items-center text-center">
                   <h1 className="text-2xl font-semibold tracking-tight sm:text-4xl">
-                    Who should handle this?
+                    {t(lang, "Who should handle this?", "Sapa yang patut uruskan ini?")}
                   </h1>
                   <p className="mt-1.5 max-w-md text-xs text-muted sm:mt-2 sm:text-[15px]">
-                    Need help with a task? Find out which MT or EXCO handles it.
+                    {t(lang, "Need help with a task? Find out which MT or EXCO handles it.", "Perlu bantuan dengan tugasan? Ketahui MT atau EXCO yang uruskan.")}
                   </p>
                 </div>
-                <div className="mt-5 grid gap-2 sm:mt-6 sm:grid-cols-2">
+                <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-6">
                   {suggestions.map((suggestion, index) => (
                     <button
                       key={suggestion}
                       type="button"
                       onClick={() => handleSend(suggestion)}
                       style={{ animationDelay: `${60 + index * 35}ms` }}
-                      className="enter truncate whitespace-nowrap rounded-2xl border border-line px-3 py-2 text-left text-xs text-ink-2 transition-colors duration-150 hover:border-line-strong hover:bg-subtle hover:text-ink active:scale-[0.99] sm:px-3.5 sm:py-2.5 sm:text-[13px]"
+                      className="enter truncate whitespace-nowrap rounded-xl border border-line px-2.5 py-1.5 text-left text-[11px] text-ink-2 transition-colors duration-150 hover:border-line-strong hover:bg-subtle hover:text-ink active:scale-[0.99] sm:rounded-2xl sm:px-3.5 sm:py-2.5 sm:text-[13px]"
                     >
                       {suggestion}
                     </button>
@@ -333,7 +357,7 @@ export default function SkopSiapaApp() {
                         </p>
                       </div>
                     ) : (
-                      <AssistantMessage
+                      <AssistantMessage lang={lang} 
                         message={msg}
                         isNew={newMessageIdsRef.current.has(msg.id)}
                         isLast={msg.id === lastMessageId}
@@ -378,7 +402,7 @@ export default function SkopSiapaApp() {
                   isEmpty ? "opacity-0" : "opacity-100"
                 }`}
               >
-                Guidance only. Final decisions rest with MT.
+                {t(lang, "Guidance only. Final decisions rest with MT.", "Panduan sahaja. Keputusan akhir tetap pada MT.")}
               </p>
             </div>
           </footer>
@@ -405,7 +429,7 @@ export default function SkopSiapaApp() {
             isMobileMenuOpen ? "translate-x-0" : "-translate-x-full"
           }`}
         >
-          <Sidebar
+          <Sidebar lang={lang}
             theme={theme}
             threads={threads}
             activeThreadId={activeThreadId}
@@ -422,7 +446,7 @@ export default function SkopSiapaApp() {
         </div>
       </div>
 
-      <SettingsModal
+      <SettingsModal lang={lang} onLanguageChange={handleLanguageChange} 
         isOpen={isSettingsOpen}
         apiInfo={apiInfo}
         isOffline={isOffline}
@@ -432,7 +456,7 @@ export default function SkopSiapaApp() {
         onClearAll={clearAllHistory}
       />
 
-      <ScopeModal scope={selectedScope} onClose={() => setSelectedScope(null)} />
+      <ScopeModal lang={lang} scope={selectedScope} onClose={() => setSelectedScope(null)} />
     </div>
   );
 }

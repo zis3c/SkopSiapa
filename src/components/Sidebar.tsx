@@ -3,9 +3,11 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { Moon, PanelLeftClose, Search, Settings, SquarePen, Sun, Trash2, X } from "lucide-react";
+import { t, type Lang } from "@/lib/lang";
 import type { ChatThread } from "@/lib/chat";
 
 type Props = {
+  lang: Lang;
   theme: "light" | "dark";
   threads: ChatThread[];
   activeThreadId: string | null;
@@ -22,9 +24,9 @@ type HoverPreview = {
   top: number;
 };
 
-function formatThreadDate(ts: number): string {
+function formatThreadDate(ts: number, lang: Lang): string {
   try {
-    return new Intl.DateTimeFormat("en-MY", {
+    return new Intl.DateTimeFormat(lang === "ms" ? "ms-MY" : "en-MY", {
       day: "numeric",
       month: "short",
       year: "numeric",
@@ -37,6 +39,7 @@ function formatThreadDate(ts: number): string {
 }
 
 export default function Sidebar({
+  lang,
   theme,
   threads,
   activeThreadId,
@@ -108,8 +111,8 @@ export default function Sidebar({
           <button
             type="button"
             onClick={() => setIsSearchOpen((prev) => !prev)}
-            aria-label={isSearchOpen ? "Close search" : "Search chats"}
-            title="Search chats"
+            aria-label={isSearchOpen ? t(lang, "Close search", "Tutup carian") : t(lang, "Search chats", "Cari sembang")}
+            title={t(lang, "Search chats", "Cari sembang")}
             className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all duration-200 hover:bg-hover hover:text-ink active:scale-95 ${
               isSearchOpen ? "bg-hover text-ink" : "text-muted"
             }`}
@@ -120,8 +123,8 @@ export default function Sidebar({
             <button
               type="button"
               onClick={onClose}
-              aria-label="Collapse sidebar"
-              title="Collapse sidebar"
+              aria-label={t(lang, "Collapse sidebar", "Tutup bar sisi")}
+              title={t(lang, "Collapse sidebar", "Tutup bar sisi")}
               className="flex h-8 w-8 items-center justify-center rounded-xl text-muted transition-all duration-200 hover:bg-hover hover:text-ink active:scale-95"
             >
               <PanelLeftClose size={18} />
@@ -150,8 +153,8 @@ export default function Sidebar({
                     setIsSearchOpen(false);
                   }
                 }}
-                placeholder="Search chats..."
-                aria-label="Search chats"
+                placeholder={t(lang, "Search chats...", "Cari sembang...")}
+                aria-label={t(lang, "Search chats", "Cari sembang")}
                 tabIndex={isSearchOpen ? 0 : -1}
                 className="min-w-0 flex-1 bg-transparent pl-0.5 text-xs text-ink outline-none placeholder:text-muted"
               />
@@ -162,7 +165,7 @@ export default function Sidebar({
                     setSearchQuery("");
                     searchInputRef.current?.focus();
                   }}
-                  aria-label="Clear search"
+                  aria-label={t(lang, "Clear search", "Kosongkan carian")}
                   className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-ink"
                 >
                   <X size={12} />
@@ -190,7 +193,7 @@ export default function Sidebar({
         </p>
         {visibleThreads.length === 0 ? (
           <p className="px-2.5 py-2 text-xs leading-relaxed text-muted">
-            {normalizedQuery ? "No matching chats." : "Your chat history will appear here."}
+            {normalizedQuery ? t(lang, "No matching chats.", "Tiada sembang sepadan.") : t(lang, "Your chat history will appear here.", "Sejarah sembang akan muncul di sini.")}
           </p>
         ) : (
           <ul className="space-y-0">
@@ -221,8 +224,8 @@ export default function Sidebar({
                       handleMouseLeave();
                       onDeleteThread(thread.id);
                     }}
-                    aria-label={`Delete ${thread.title}`}
-                    title="Delete chat"
+                    aria-label={`${t(lang, "Delete", "Padam")} ${thread.title}`}
+                    title={t(lang, "Delete chat", "Padam sembang")}
                     className="absolute right-1.5 flex h-6 w-6 items-center justify-center rounded-lg text-muted opacity-0 transition-all duration-150 hover:bg-surface hover:text-danger group-hover:opacity-100 focus-visible:opacity-100"
                   >
                     <Trash2 size={13} />
@@ -244,8 +247,8 @@ export default function Sidebar({
             {hoverPreview.thread.title}
           </p>
           <p className="mt-1.5 text-[11px] text-muted">
-            {formatThreadDate(hoverPreview.thread.updatedAt)} · {hoverPreview.thread.messages.length}{" "}
-            {hoverPreview.thread.messages.length === 1 ? "message" : "messages"}
+            {formatThreadDate(hoverPreview.thread.updatedAt, lang)} · {hoverPreview.thread.messages.length}{" "}
+            {t(lang, hoverPreview.thread.messages.length === 1 ? "message" : "messages", "mesej")}
           </p>
         </div>
       )}
@@ -257,13 +260,13 @@ export default function Sidebar({
           className="flex min-h-9 flex-1 items-center gap-2 rounded-xl px-2.5 text-[13px] font-medium text-ink-2 transition-all duration-200 hover:bg-hover hover:text-ink active:scale-[0.99]"
         >
           <Settings size={15} aria-hidden className="text-muted" />
-          <span className="truncate">Settings &amp; Roles</span>
+          <span className="truncate">{t(lang, "Settings & Roles", "Tetapan & Peranan")}</span>
         </button>
         <button
           type="button"
           onClick={onToggleTheme}
-          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-          title={theme === "dark" ? "Light mode" : "Dark mode"}
+          aria-label={theme === "dark" ? t(lang, "Switch to light mode", "Tukar ke tema cerah") : t(lang, "Switch to dark mode", "Tukar ke tema gelap")}
+          title={theme === "dark" ? t(lang, "Light mode", "Tema cerah") : t(lang, "Dark mode", "Tema gelap")}
           className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted transition-all duration-200 hover:bg-hover hover:text-ink active:scale-95"
         >
           {theme === "dark" ? <Sun size={16} /> : <Moon size={16} />}

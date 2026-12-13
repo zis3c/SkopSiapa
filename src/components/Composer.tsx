@@ -2,8 +2,10 @@
 
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { ArrowUp } from "lucide-react";
+import { t, type Lang } from "@/lib/lang";
 
 type Props = {
+  lang?: Lang;
   value: string;
   onChange: (value: string) => void;
   modelName?: string;
@@ -18,7 +20,7 @@ type Props = {
 const MAX_CHARS = 500;
 
 const Composer = forwardRef<HTMLTextAreaElement | null, Props>(function Composer(
-  { value, onChange, modelName, isOffline, isConfigured = true, onSubmit, onStop, isBusy, autoFocus },
+  { value, onChange, modelName, isOffline, isConfigured = true, onSubmit, onStop, isBusy, autoFocus, lang = "en" },
   ref,
 ) {
   const textareaRef = useRef<HTMLTextAreaElement>(null);
@@ -34,10 +36,10 @@ const Composer = forwardRef<HTMLTextAreaElement | null, Props>(function Composer
   const canSubmit = value.trim().length > 0 && !isBusy;
   const statusOk = !isOffline && isConfigured;
   const statusTitle = isOffline
-    ? "Offline"
+    ? t(lang, "Offline", "Offline")
     : !isConfigured
-      ? "API key missing"
-      : `Active (${modelName ?? "AI"})`;
+      ? t(lang, "API key missing", "Kunci API tiada")
+      : t(lang, `Active (${modelName ?? "AI"})`, `Aktif (${modelName ?? "AI"})`);
 
   return (
     <div className="composer-shell">
@@ -54,8 +56,8 @@ const Composer = forwardRef<HTMLTextAreaElement | null, Props>(function Composer
             if (canSubmit) onSubmit();
           }
         }}
-        placeholder="Ask who should handle a task or situation..."
-        aria-label="Ask a question"
+        placeholder={t(lang, "Ask who should handle a task or situation...", "Tanya sapa patut uruskan sesuatu tugasan...")}
+        aria-label={t(lang, "Ask a question", "Tanya soalan")}
         className="block max-h-[200px] min-h-[42px] w-full resize-none bg-transparent px-4 pt-3 pb-1 text-[13px] leading-relaxed outline-none placeholder:text-muted sm:min-h-[50px] sm:pt-3.5 sm:text-[15px]"
       />
 
@@ -66,7 +68,7 @@ const Composer = forwardRef<HTMLTextAreaElement | null, Props>(function Composer
               {value.length}/{MAX_CHARS}
             </span>
           ) : (
-            <span className="hidden sm:inline">Enter to send, Shift + Enter for new line</span>
+            <span className="hidden sm:inline">{t(lang, "Enter to send, Shift + Enter for new line", "Enter untuk hantar, Shift + Enter untuk baris baru")}</span>
           )}
         </div>
 
@@ -89,8 +91,8 @@ const Composer = forwardRef<HTMLTextAreaElement | null, Props>(function Composer
           <button
             type="button"
             onClick={onStop}
-            aria-label="Stop generating"
-            title="Stop"
+            aria-label={t(lang, "Stop generating", "Hentikan penjanaan")}
+            title={t(lang, "Stop", "Hentikan")}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-bg transition-opacity duration-200 hover:opacity-85 active:scale-95"
           >
             <span className="h-2.5 w-2.5 rounded-[2px] bg-current" aria-hidden />
@@ -100,7 +102,7 @@ const Composer = forwardRef<HTMLTextAreaElement | null, Props>(function Composer
             type="button"
             onClick={onSubmit}
             disabled={!canSubmit}
-            aria-label="Send question"
+            aria-label={t(lang, "Send question", "Hantar soalan")}
             className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink transition-all duration-200 hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted"
           >
             <ArrowUp size={16} strokeWidth={2.25} />

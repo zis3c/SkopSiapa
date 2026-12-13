@@ -53,12 +53,25 @@ function buildMessages(
   question: string,
   history: HistoryMessage[],
   document?: DocumentInput,
+  language?: "en" | "ms",
 ): ChatCompletionMessage[] {
   const userContent = document
     ? `<document name="${document.name}">\n${document.content}\n</document>\n\n<question>${question}</question>`
     : `<question>${question}</question>`;
+  const languageRule: ChatCompletionMessage[] = language
+    ? [
+        {
+          role: "system",
+          content:
+            language === "ms"
+              ? "Preferred reply language: Bahasa Melayu. Use the Malay role names in every reason, step, and note."
+              : "Preferred reply language: English. Use the English role names in every reason, step, and note.",
+        },
+      ]
+    : [];
   return [
     { role: "system", content: buildSystemPrompt() },
+    ...languageRule,
     ...history.map((m) => ({ role: m.role, content: m.content })),
     { role: "user", content: userContent },
   ];
@@ -136,11 +149,12 @@ export async function* streamLlm(
   history: HistoryMessage[],
   signal?: AbortSignal,
   document?: DocumentInput,
+  language?: "en" | "ms",
 ): AsyncGenerator<LlmEvent> {
   const apiKey = process.env.LLM_API_KEY;
   if (!apiKey) throw new Error("LLM_API_KEY is not configured");
   const { endpoint, model, session } = getConfig();
-  const messages = buildMessages(question, buildHistoryMessages(history), document);
+  const messages = buildMessages(question, buildHistoryMessages(history), document, language);
 
   let res: Response | null = null;
   let controller: AbortController | null = null;

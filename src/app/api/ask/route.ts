@@ -138,6 +138,8 @@ export async function POST(req: NextRequest) {
 
   const document = sanitizeDocument(payload.document);
   const history = buildHistoryMessages(payload.history);
+  const replyLanguage =
+    payload.language === "ms" ? "ms" : payload.language === "en" ? "en" : undefined;
   const hasInjectedHistory = history.some((m) => m.role === "user" && hasPromptInjection(m.content));
   if (hasPromptInjection(question) || hasInjectedHistory || (document && hasPromptInjection(document.content))) {
     return NextResponse.json(
@@ -164,7 +166,7 @@ export async function POST(req: NextRequest) {
       send({ type: "start", model: getModelInfo().model });
       let rawText = "";
       try {
-        for await (const event of streamLlm(question, history, req.signal, document)) {
+        for await (const event of streamLlm(question, history, req.signal, document, replyLanguage)) {
           if (event.type === "text") rawText += event.delta;
           send(event);
         }

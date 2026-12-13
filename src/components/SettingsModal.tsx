@@ -3,9 +3,13 @@
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, Cpu, Layers, X } from "lucide-react";
 import { SCOPES, type Scope } from "@/lib/scopes";
+import { t, type Lang } from "@/lib/lang";
 import { useModalTransition } from "@/hooks/useModalTransition";
 import { RoleDetailView, RolesTab } from "./settings/RolesTab";
 import { ClearHistoryView, ModelApiTab, type ApiInfo } from "./settings/ModelApiTab";
+
+
+const commit = process.env.NEXT_PUBLIC_COMMIT_SHA || "dev";
 
 export type { ApiInfo };
 
@@ -15,6 +19,8 @@ type Props = {
   apiInfo: ApiInfo | null;
   isOffline: boolean;
   threadCount: number;
+  lang: Lang;
+  onLanguageChange: (lang: Lang) => void;
   onClose: () => void;
   onAsk: (text: string) => void;
   onClearAll: () => void;
@@ -26,6 +32,8 @@ export default function SettingsModal({
   apiInfo,
   isOffline,
   threadCount,
+  lang,
+  onLanguageChange,
   onClose,
   onAsk,
   onClearAll,
@@ -33,7 +41,7 @@ export default function SettingsModal({
   const [tab, setTab] = useState<"roles" | "api">(initialTab);
   const [activeScope, setActiveScope] = useState<Scope | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
-  const { shouldRender, isVisible } = useModalTransition(isOpen, 220);
+  const { shouldRender, isVisible } = useModalTransition(isOpen, 340);
   const contentRef = useRef<HTMLDivElement | null>(null);
   const [contentHeight, setContentHeight] = useState<number | undefined>(undefined);
   const [dragY, setDragY] = useState(0);
@@ -95,16 +103,18 @@ export default function SettingsModal({
         aria-label="Close settings"
         tabIndex={-1}
         onClick={onClose}
-        className={`absolute inset-0 cursor-default bg-black/45 backdrop-blur-[2px] transition-opacity duration-200 ${
-          isVisible ? "opacity-100" : "opacity-0"
+        className={`absolute inset-0 cursor-default bg-black/45 transition-[opacity,backdrop-filter] duration-300 ease-out ${
+          isVisible ? "opacity-100 backdrop-blur-[6px]" : "opacity-0 backdrop-blur-none"
         }`}
       />
       <div
         style={
           dragY > 0 ? { transform: `translateY(${dragY}px)`, transition: "none" } : undefined
         }
-        className={`relative flex max-h-[88dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-line bg-surface shadow-2xl transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] sm:rounded-3xl ${
-          isVisible ? "translate-y-0 scale-100 opacity-100" : "translate-y-3 scale-[0.97] opacity-0"
+        className={`relative flex max-h-[88dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-line bg-surface shadow-2xl transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform sm:rounded-3xl ${
+          isVisible
+            ? "translate-y-0 scale-100 opacity-100"
+            : "translate-y-full scale-[0.97] opacity-0 sm:translate-y-3"
         }`}
       >
         <div
@@ -138,7 +148,7 @@ export default function SettingsModal({
                 className="-ml-1.5 inline-flex h-8 items-center gap-1.5 rounded-xl px-2 text-xs font-medium text-ink-2 transition-colors hover:bg-hover hover:text-ink"
               >
                 <ArrowLeft size={15} />
-                <span>Back</span>
+                <span>{t(lang, "Back", "Kembali")}</span>
               </button>
               <div className="min-w-0 flex-1 text-right sm:text-left">
                 <h2 id="settings-title" className="truncate text-sm font-semibold">
@@ -150,10 +160,10 @@ export default function SettingsModal({
             <>
               <div className="min-w-0 flex-1">
                 <h2 id="settings-title" className="text-sm font-semibold sm:text-base">
-                  Settings
+                  {t(lang, "Settings", "Tetapan")}
                 </h2>
                 <p className="text-[11px] text-muted sm:text-xs">
-                  Persatuan STEM USAS, Sem 1 2026/2027
+                  Built by zis3c · git:{commit}
                 </p>
               </div>
               <button
@@ -170,6 +180,29 @@ export default function SettingsModal({
         </div>
 
         {!isSubView && (
+          <div className="flex items-center gap-2 border-b border-line px-5 py-2 sm:px-6">
+            <span className="text-[11px] font-medium text-muted">
+              {t(lang, "Language", "Bahasa")}
+            </span>
+            <div className="ml-auto flex items-center gap-1 rounded-xl border border-line p-0.5">
+              {(["en", "ms"] as const).map((option) => (
+                <button
+                  key={option}
+                  type="button"
+                  onClick={() => onLanguageChange(option)}
+                  aria-pressed={lang === option}
+                  className={`rounded-lg px-2.5 py-1 text-[11px] font-medium transition-colors ${
+                    lang === option ? "bg-subtle text-ink" : "text-muted hover:text-ink"
+                  }`}
+                >
+                  {option === "en" ? "English" : "Bahasa Melayu"}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+
+        {!isSubView && (
           <div className="flex gap-1.5 border-b border-line px-5 py-2 sm:px-6">
             <button
               type="button"
@@ -181,7 +214,7 @@ export default function SettingsModal({
               }`}
             >
               <Layers size={16} aria-hidden />
-              <span className="hidden sm:inline">Roles &amp; Scopes ({SCOPES.length})</span>
+              <span className="hidden sm:inline">{t(lang, `Roles & Scopes (${SCOPES.length})`, `Peranan & Skop (${SCOPES.length})`)}</span>
             </button>
             <button
               type="button"
@@ -193,7 +226,7 @@ export default function SettingsModal({
               }`}
             >
               <Cpu size={16} aria-hidden />
-              <span className="hidden sm:inline">Model &amp; API</span>
+              <span className="hidden sm:inline">{t(lang, "Model & API", "Model & API")}</span>
             </button>
           </div>
         )}

@@ -1,6 +1,23 @@
+import { execSync } from "node:child_process";
 import type { NextConfig } from "next";
 
 const isDev = process.env.NODE_ENV === "development";
+
+const commit =
+  process.env.NEXT_PUBLIC_COMMIT_SHA ||
+  (() => {
+    try {
+      return (
+        execSync("git rev-parse --short HEAD", {
+          stdio: ["ignore", "pipe", "ignore"],
+        })
+          .toString()
+          .trim() || "dev"
+      );
+    } catch {
+      return "dev";
+    }
+  })();
 
 const csp = [
   "default-src 'self'",
@@ -33,6 +50,7 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
+  env: { NEXT_PUBLIC_COMMIT_SHA: commit },
   images: { unoptimized: true },
   poweredByHeader: false,
   async headers() {

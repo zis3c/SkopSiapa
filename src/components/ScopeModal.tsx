@@ -2,16 +2,18 @@
 
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
+import { t, type Lang } from "@/lib/lang";
 import type { Scope } from "@/lib/scopes";
 import { useModalTransition } from "@/hooks/useModalTransition";
 
 type Props = {
   scope: Scope | null;
   onClose: () => void;
+  lang: Lang;
 };
 
-export default function ScopeModal({ scope, onClose }: Props) {
-  const { shouldRender, isVisible } = useModalTransition(!!scope, 200);
+export default function ScopeModal({ scope, onClose, lang }: Props) {
+  const { shouldRender, isVisible } = useModalTransition(!!scope, 320);
   const [dragY, setDragY] = useState(0);
   const dragStartYRef = useRef<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -45,11 +47,11 @@ export default function ScopeModal({ scope, onClose }: Props) {
     >
       <button
         type="button"
-        aria-label="Close"
+            aria-label={t(lang, "Close", "Tutup")}
         tabIndex={-1}
         onClick={onClose}
-        className={`absolute inset-0 cursor-default bg-black/45 backdrop-blur-[2px] transition-opacity duration-200 ${
-          isVisible ? "opacity-100" : "opacity-0"
+        className={`absolute inset-0 cursor-default bg-black/45 transition-[opacity,backdrop-filter] duration-300 ease-out ${
+          isVisible ? "opacity-100 backdrop-blur-[6px]" : "opacity-0 backdrop-blur-none"
         }`}
       />
       <div
@@ -58,8 +60,10 @@ export default function ScopeModal({ scope, onClose }: Props) {
             ? { transform: `translateY(${dragY}px)`, transition: "none" }
             : undefined
         }
-        className={`relative flex max-h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-line bg-surface shadow-2xl transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] sm:rounded-3xl ${
-          isVisible ? "translate-y-0 scale-100 opacity-100" : "translate-y-3 scale-[0.97] opacity-0"
+        className={`relative flex max-h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-line bg-surface shadow-2xl transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform sm:rounded-3xl ${
+          isVisible
+            ? "translate-y-0 scale-100 opacity-100"
+            : "translate-y-full scale-[0.97] opacity-0 sm:translate-y-3"
         }`}
       >
         <div
@@ -84,17 +88,19 @@ export default function ScopeModal({ scope, onClose }: Props) {
         <div className="flex items-start gap-3 border-b border-line px-6 pb-4 pt-3.5 sm:px-7 sm:pt-5">
           <div className="min-w-0 flex-1">
             <p className="text-xs text-muted">
-              {activeScope.group === "MT" ? "Supreme Council (MT)" : "EXCO Bureau"}
+              {activeScope.group === "MT"
+                ? t(lang, "Supreme Council (MT)", "Majlis Tertinggi (MT)")
+                : t(lang, "EXCO Bureau", "Biro EXCO")}
             </p>
             <h2 id="scope-modal-title" className="mt-0.5 text-base font-semibold leading-snug sm:text-lg">
-              {activeScope.name}
+              {lang === "ms" ? activeScope.nameMs : activeScope.name}
             </h2>
           </div>
           <button
             ref={closeRef}
             type="button"
             onClick={onClose}
-            aria-label="Close"
+        aria-label={t(lang, "Close", "Tutup")}
             className="-mr-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-muted transition-all duration-200 hover:bg-hover hover:text-ink active:scale-95"
           >
             <X size={18} />
@@ -107,7 +113,7 @@ export default function ScopeModal({ scope, onClose }: Props) {
           </div>
 
           <h3 className="mt-4 text-[11px] font-medium uppercase tracking-wider text-muted">
-            Responsibilities
+            {t(lang, "Responsibilities", "Tanggungjawab")}
           </h3>
           <ol className="mt-2.5 space-y-2">
             {activeScope.tasks.map((task, idx) => (

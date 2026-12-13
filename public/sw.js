@@ -1,4 +1,4 @@
-const CACHE_NAME = "skopsiapa-offline-v3";
+const CACHE_NAME = "skopsiapa-offline-v4";
 
 const OFFLINE_HTML = `<!doctype html>
 <html lang="en">
@@ -38,13 +38,14 @@ const OFFLINE_HTML = `<!doctype html>
       left: 20px;
       display: inline-flex;
       align-items: center;
-      gap: 8px;
+      gap: 6px;
+      line-height: 1;
       text-decoration: none;
       z-index: 20;
       opacity: 0.92;
     }
     .brand span {
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
       letter-spacing: -0.025em;
       color: #eeede8;
@@ -97,24 +98,25 @@ const OFFLINE_HTML = `<!doctype html>
     }
     .message {
       margin: 8px auto 0;
-      font-size: 13px;
+      font-size: 12.5px;
       line-height: 1.6;
       color: #9b978d;
       max-width: 300px;
     }
     .actions {
-      margin-top: 24px;
+      margin-top: 20px;
       display: flex;
       gap: 8px;
-      flex-direction: column;
+      flex-direction: row;
     }
     .btn-primary {
-      height: 44px;
-      width: 100%;
-      border-radius: 9999px;
+      height: 40px;
+      flex: 1;
+      width: auto;
+      border-radius: 12px;
       background: #e2a647;
       color: #181816;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
@@ -128,13 +130,14 @@ const OFFLINE_HTML = `<!doctype html>
     .btn-primary:hover { opacity: 0.9; }
     .btn-primary:active { transform: scale(0.97); }
     .btn-secondary {
-      height: 44px;
-      width: 100%;
-      border-radius: 9999px;
+      height: 40px;
+      flex: 1;
+      width: auto;
+      border-radius: 12px;
       border: 1px solid rgba(255, 255, 255, 0.14);
       background: rgba(255, 255, 255, 0.05);
       color: #eeede8;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 600;
       display: inline-flex;
       align-items: center;
@@ -156,8 +159,8 @@ const OFFLINE_HTML = `<!doctype html>
 </head>
 <body>
   <a href="/" class="brand">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="#f59e0b" aria-hidden="true">
-      <path d="M22 2L11 13L15 22L11 13L2 9L22 2Z" />
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="#e2a647" aria-hidden="true">
+      <path d="M3 3L21 12L3 21L7.4 12L3 3Z" />
     </svg>
     <span>SkopSiapa</span>
   </a>

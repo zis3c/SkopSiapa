@@ -4,8 +4,10 @@ import { useEffect, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { formatDuration } from "@/lib/chat";
 import { useElapsedTimer } from "@/hooks/useChatTimers";
+import { t, type Lang } from "@/lib/lang";
 
 type Props = {
+  lang?: Lang;
   thinkingText: string;
   active: boolean;
   startedAt: number;
@@ -19,6 +21,7 @@ export default function ThinkingBlock({
   startedAt,
   thinkingMs,
   fromCache,
+  lang = "en",
 }: Props) {
   const [expanded, setExpanded] = useState(false);
   const liveMs = useElapsedTimer(active, startedAt);
@@ -32,11 +35,11 @@ export default function ThinkingBlock({
   }, [thinkingText, expanded, active]);
 
   if (fromCache) {
-    return <p className="text-[13px] text-muted">Answered from cache · instant</p>;
+    return <p className="text-[13px] text-muted">{t(lang, "Answered from cache, instant", "Dijawab dari cache, segera")}</p>;
   }
 
   const durationMs = active ? liveMs : (thinkingMs ?? 0);
-  const label = active ? "Thinking" : "Thought for";
+  const label = active ? t(lang, "Thinking", "Sedang berfikir") : t(lang, "Thought for", "Berfikir selama");
   const lastLine = thinkingText.trim().split("\n").filter(Boolean).pop() ?? "";
 
   return (
