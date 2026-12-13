@@ -354,7 +354,7 @@ export function useChatSession(isReady: boolean, onAfterFinish?: () => void) {
       localStorage.removeItem(THREADS_KEY);
       localStorage.removeItem(CACHE_KEY);
     } catch {
-      // ignore
+      // storage blocked
     }
   }, []);
 

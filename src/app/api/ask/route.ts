@@ -81,10 +81,7 @@ export async function GET() {
   );
 }
 
-/**
- * Response is NDJSON, one event per line:
- * {type:"start",model} {type:"thinking",delta} {type:"text",delta} {type:"usage",usage} {type:"done",answer} {type:"error",code,message}
- */
+/** NDJSON response, one event per line: type start | thinking | text | usage | done | error, with its payload. */
 export async function POST(req: NextRequest) {
   if (!isAllowedOrigin(req)) {
     return NextResponse.json({ ok: false, code: "forbidden", error: "Origin not allowed." }, { status: 403 });

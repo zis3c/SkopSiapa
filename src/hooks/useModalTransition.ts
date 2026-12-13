@@ -3,10 +3,8 @@
 import { useEffect, useState } from "react";
 
 /**
- * Keeps a modal mounted during its exit transition so both open and close animate smoothly.
- * The open state waits one short tick so the closed layout is painted before the
- * visible classes are applied; two requestAnimationFrame calls can race with React
- * updates and skip the transition entirely.
+ * Keeps a modal mounted during its exit transition. The 40ms tick lets the
+ * closed layout paint first; rAF can race React updates and skip the transition.
  */
 export function useModalTransition(isOpen: boolean, durationMs = 200) {
   const [shouldRender, setShouldRender] = useState(isOpen);

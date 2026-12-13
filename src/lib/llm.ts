@@ -141,8 +141,8 @@ function toNumber(n: unknown): number {
 }
 
 /**
- * Stream model output as thinking/text/usage events.
- * Retries once only if the initial connection fails before any chunk arrives.
+ * Streams model output as thinking/text/usage events.
+ * Retries once only if the connection fails before any chunk arrives.
  */
 export async function* streamLlm(
   question: string,

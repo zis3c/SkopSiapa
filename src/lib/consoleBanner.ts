@@ -4,10 +4,7 @@ const commit = process.env.NEXT_PUBLIC_COMMIT_SHA || "dev";
 
 const MONO = "ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace";
 
-/**
- * Styled console signature printed once when Inspect Element opens.
- * Three chips in the FYP style, with the app version and commit.
- */
+/** Signature banner printed once when devtools opens, with app version and commit. */
 export function logConsoleBanner(): void {
   if (typeof console === "undefined" || typeof window === "undefined") return;
   const w = window as Window & { __skopsiapaBannerLogged?: boolean };

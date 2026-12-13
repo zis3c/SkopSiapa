@@ -1,7 +1,4 @@
-/**
- * Malay summaries, duties, and examples for the official scopes.
- * Kept separate from scopes.ts so the English data stays untouched.
- */
+/** Malay scope copy, kept separate from scopes.ts so the English data stays untouched. */
 export type ScopeMs = {
   summary: string;
   tasks: string[];
