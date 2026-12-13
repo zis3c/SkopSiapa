@@ -325,7 +325,7 @@ export default function SkopSiapaApp() {
                     {t(lang, "Who should handle this?", "Sapa yang patut uruskan ini?")}
                   </h1>
                   <p className="mt-1.5 max-w-md text-xs text-muted sm:mt-2 sm:text-[15px]">
-                    {t(lang, "Need help with a task? Find out which MT or EXCO handles it.", "Perlu bantuan dengan tugasan? Ketahui MT atau EXCO yang uruskan.")}
+                    {t(lang, "Need help with a task? Find out which MT or EXCO handles it.", "Ketahui MT atau EXCO yang uruskan.")}
                   </p>
                 </div>
                 <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-6">

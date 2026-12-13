@@ -15,6 +15,7 @@ type Props = {
 export default function ScopeModal({ scope, onClose, lang }: Props) {
   const { shouldRender, isVisible } = useModalTransition(!!scope, 320);
   const [dragY, setDragY] = useState(0);
+  const [closingDrag, setClosingDrag] = useState(false);
   const dragStartYRef = useRef<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
   const lastScopeRef = useRef<Scope | null>(scope);
@@ -24,6 +25,7 @@ export default function ScopeModal({ scope, onClose, lang }: Props) {
 
   useEffect(() => {
     if (!scope) return;
+    setClosingDrag(false);
     setDragY(0);
     const previousFocus = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
@@ -64,9 +66,16 @@ export default function ScopeModal({ scope, onClose, lang }: Props) {
       />
       <div
         style={
-          dragY > 0
-            ? { transform: `translateY(${dragY}px)`, transition: "none" }
-            : undefined
+          closingDrag
+            ? {
+                transform: "translateY(100%)",
+                opacity: 0,
+                transition:
+                  "transform 300ms cubic-bezier(0.22,1,0.36,1), opacity 260ms ease-out",
+              }
+            : dragY > 0
+              ? { transform: `translateY(${dragY}px)`, transition: "none" }
+              : undefined
         }
         className={`relative flex max-h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-line bg-surface shadow-2xl transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform sm:rounded-3xl ${
           isVisible
@@ -84,8 +93,12 @@ export default function ScopeModal({ scope, onClose, lang }: Props) {
             if (delta > 0) setDragY(delta);
           }}
           onTouchEnd={() => {
-            if (dragY > 85) onClose();
-            setDragY(0);
+            if (dragY > 85) {
+              setClosingDrag(true);
+              onClose();
+            } else {
+              setDragY(0);
+            }
             dragStartYRef.current = null;
           }}
           className="flex touch-none justify-center pt-2.5 pb-1 sm:hidden"
