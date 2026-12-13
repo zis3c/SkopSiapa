@@ -1,7 +1,8 @@
 "use client";
 
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { Moon, PanelLeftClose, Settings, SquarePen, Sun, Trash2 } from "lucide-react";
+import { Moon, PanelLeftClose, Search, Settings, SquarePen, Sun, Trash2, X } from "lucide-react";
 import type { ChatThread } from "@/lib/chat";
 
 type Props = {
@@ -16,6 +17,25 @@ type Props = {
   onOpenSettings: () => void;
 };
 
+type HoverPreview = {
+  thread: ChatThread;
+  top: number;
+};
+
+function formatThreadDate(ts: number): string {
+  try {
+    return new Intl.DateTimeFormat("en-MY", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+      hour: "2-digit",
+      minute: "2-digit",
+    }).format(new Date(ts));
+  } catch {
+    return "";
+  }
+}
+
 export default function Sidebar({
   theme,
   threads,
@@ -27,30 +47,130 @@ export default function Sidebar({
   onDeleteThread,
   onOpenSettings,
 }: Props) {
+  const [hoverPreview, setHoverPreview] = useState<HoverPreview | null>(null);
+  const [isSearchOpen, setIsSearchOpen] = useState(false);
+  const [searchQuery, setSearchQuery] = useState("");
+  const hoverTimerRef = useRef<number | null>(null);
+  const searchInputRef = useRef<HTMLInputElement>(null);
+
+  useEffect(() => {
+    if (isSearchOpen) {
+      window.requestAnimationFrame(() => searchInputRef.current?.focus());
+    } else {
+      setSearchQuery("");
+    }
+  }, [isSearchOpen]);
+
+  const normalizedQuery = searchQuery.trim().toLowerCase();
+  const visibleThreads = normalizedQuery
+    ? threads.filter(
+        (t) =>
+          t.title.toLowerCase().includes(normalizedQuery) ||
+          t.messages.some(
+            (m) =>
+              (m.sender === "user" && m.text.toLowerCase().includes(normalizedQuery)) ||
+              (m.sender === "ai" && m.question.toLowerCase().includes(normalizedQuery)),
+          ),
+      )
+    : threads;
+
+  const handleMouseEnter = (thread: ChatThread, el: HTMLElement) => {
+    if (hoverTimerRef.current) window.clearTimeout(hoverTimerRef.current);
+    const rect = el.getBoundingClientRect();
+    hoverTimerRef.current = window.setTimeout(() => {
+      const clampedTop = Math.min(rect.top, window.innerHeight - 100);
+      setHoverPreview({ thread, top: Math.max(16, clampedTop) });
+    }, 420);
+  };
+
+  const handleMouseLeave = () => {
+    if (hoverTimerRef.current) {
+      window.clearTimeout(hoverTimerRef.current);
+      hoverTimerRef.current = null;
+    }
+    setHoverPreview(null);
+  };
+
   return (
     <div className="flex h-full flex-col bg-sidebar">
-      <div className="flex h-14 items-center gap-2.5 px-3.5">
+      <div className="flex h-14 items-center gap-1.5 px-3.5">
         <Image
-          src="/stem-logo.jpeg"
+          src="/stem-logo.png"
           alt="Persatuan STEM USAS"
-          width={28}
-          height={28}
-          className="h-7 w-7 shrink-0 rounded-full object-cover"
+          width={24}
+          height={24}
+          className="h-6 w-6 shrink-0 object-contain"
         />
         <p className="font-logo flex-1 truncate text-[17px] font-bold leading-none text-ink">
           SkopSiapa
         </p>
-        {onClose && (
+        <div className="flex items-center gap-0.5">
           <button
             type="button"
-            onClick={onClose}
-            aria-label="Collapse sidebar"
-            title="Collapse sidebar"
-            className="flex h-8 w-8 items-center justify-center rounded-xl text-muted transition-all duration-200 hover:bg-hover hover:text-ink active:scale-95"
+            onClick={() => setIsSearchOpen((prev) => !prev)}
+            aria-label={isSearchOpen ? "Close search" : "Search chats"}
+            title="Search chats"
+            className={`flex h-8 w-8 items-center justify-center rounded-xl transition-all duration-200 hover:bg-hover hover:text-ink active:scale-95 ${
+              isSearchOpen ? "bg-hover text-ink" : "text-muted"
+            }`}
           >
-            <PanelLeftClose size={18} />
+            <Search size={17} />
           </button>
-        )}
+          {onClose && (
+            <button
+              type="button"
+              onClick={onClose}
+              aria-label="Collapse sidebar"
+              title="Collapse sidebar"
+              className="flex h-8 w-8 items-center justify-center rounded-xl text-muted transition-all duration-200 hover:bg-hover hover:text-ink active:scale-95"
+            >
+              <PanelLeftClose size={18} />
+            </button>
+          )}
+        </div>
+      </div>
+
+      <div className="collapsible px-2.5" data-open={isSearchOpen}>
+        <div
+          className={`min-h-0 transition-opacity duration-200 ${
+            isSearchOpen ? "opacity-100" : "pointer-events-none opacity-0"
+          }`}
+        >
+          <div className="pb-2">
+            <div className="flex h-9 items-center gap-2 rounded-xl border border-line bg-surface px-2.5 transition-colors focus-within:border-line-strong">
+              <Search size={14} className="shrink-0 text-muted" aria-hidden />
+              <input
+                ref={searchInputRef}
+                type="text"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") {
+                    e.stopPropagation();
+                    setIsSearchOpen(false);
+                  }
+                }}
+                placeholder="Search chats..."
+                aria-label="Search chats"
+                tabIndex={isSearchOpen ? 0 : -1}
+                className="min-w-0 flex-1 bg-transparent pl-0.5 text-xs text-ink outline-none placeholder:text-muted"
+              />
+              {searchQuery && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    searchInputRef.current?.focus();
+                  }}
+                  aria-label="Clear search"
+                  className="flex h-5 w-5 shrink-0 items-center justify-center rounded-md text-muted hover:bg-hover hover:text-ink"
+                >
+                  <X size={12} />
+                </button>
+              )}
+            </div>
+          </div>
+        </div>
       </div>
 
       <div className="px-2.5 pt-1">
@@ -68,21 +188,25 @@ export default function Sidebar({
         <p className="px-2.5 pb-1.5 text-[11px] font-medium uppercase tracking-wider text-muted">
           Recent
         </p>
-        {threads.length === 0 ? (
+        {visibleThreads.length === 0 ? (
           <p className="px-2.5 py-2 text-xs leading-relaxed text-muted">
-            Your chat history will appear here.
+            {normalizedQuery ? "No matching chats." : "Your chat history will appear here."}
           </p>
         ) : (
-          <ul className="space-y-0.5">
-            {threads.map((thread) => {
+          <ul className="space-y-0">
+            {visibleThreads.map((thread) => {
               const isActive = thread.id === activeThreadId;
               return (
-                <li key={thread.id} className="group relative flex items-center">
+                <li
+                  key={thread.id}
+                  className="group relative flex items-center"
+                  onMouseEnter={(e) => handleMouseEnter(thread, e.currentTarget)}
+                  onMouseLeave={handleMouseLeave}
+                >
                   <button
                     type="button"
                     onClick={() => onSelectThread(thread.id)}
-                    title={thread.title}
-                    className={`flex min-h-9 w-full items-center rounded-xl py-1.5 pl-2.5 pr-8 text-left text-[13px] transition-all duration-150 ${
+                    className={`flex min-h-8 w-full items-center rounded-lg py-1 pl-2.5 pr-8 text-left text-[13px] transition-all duration-150 ${
                       isActive
                         ? "bg-hover font-medium text-ink"
                         : "text-ink-2 hover:bg-hover/70 hover:text-ink"
@@ -94,6 +218,7 @@ export default function Sidebar({
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
+                      handleMouseLeave();
                       onDeleteThread(thread.id);
                     }}
                     aria-label={`Delete ${thread.title}`}
@@ -108,6 +233,22 @@ export default function Sidebar({
           </ul>
         )}
       </div>
+
+      {hoverPreview && (
+        <div
+          role="tooltip"
+          style={{ top: hoverPreview.top }}
+          className="enter pointer-events-none fixed left-[264px] z-40 hidden w-60 rounded-2xl border border-line bg-surface p-3 shadow-xl md:block"
+        >
+          <p className="line-clamp-3 text-xs font-medium leading-snug text-ink">
+            {hoverPreview.thread.title}
+          </p>
+          <p className="mt-1.5 text-[11px] text-muted">
+            {formatThreadDate(hoverPreview.thread.updatedAt)} · {hoverPreview.thread.messages.length}{" "}
+            {hoverPreview.thread.messages.length === 1 ? "message" : "messages"}
+          </p>
+        </div>
+      )}
 
       <div className="flex items-center gap-1 border-t border-line px-2.5 py-2.5">
         <button

@@ -8,6 +8,7 @@
 ![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)
 [![CI](https://github.com/zis3c/SkopSiapa/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/zis3c/SkopSiapa/actions/workflows/ci.yml)
 [![Security](https://github.com/zis3c/SkopSiapa/actions/workflows/security.yml/badge.svg?branch=main)](https://github.com/zis3c/SkopSiapa/actions/workflows/security.yml)
+[![Deploy](https://github.com/zis3c/SkopSiapa/actions/workflows/deploy.yml/badge.svg?branch=main)](https://github.com/zis3c/SkopSiapa/actions/workflows/deploy.yml)
 
 <p align="center">
   <img src="src/app/icon.svg" alt="SkopSiapa" width="96" />
@@ -54,7 +55,7 @@ SkopSiapa is an AI task-routing assistant for **Persatuan Sains Teknologi dan Mu
 
 - Next.js 16 App Router, React 19, TypeScript, Tailwind CSS 4
 - Cloudflare Workers through `@opennextjs/cloudflare`
-- Vitest for unit tests
+- Vitest for unit tests, ESLint with Next.js Core Web Vitals and TypeScript rules
 - OpenAI-compatible chat completions, configured by environment variables
 - No database, no accounts. Browsers keep threads, cache, and theme locally
 
@@ -73,15 +74,18 @@ Open `http://localhost:3000`.
 
 ```powershell
 npm test          # unit tests
-npm run build     # production build
+npm run lint      # ESLint, zero warnings allowed
 npm run typecheck # TypeScript only
+npm run build     # production build
 ```
 
 Full guide: [Installation](docs/INSTALLATION.md).
 
 ## Deploy to Cloudflare
 
-The Worker is built with OpenNext and deployed with Wrangler. Secrets are read from `.dev.vars` locally and from Wrangler secrets in production.
+Every push to `main` runs the Deploy workflow: lint, tests, typecheck, OpenNext build, then `wrangler deploy`. It needs two repository secrets, `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID`. Set them once as described in [Installation](docs/INSTALLATION.md).
+
+Manual deploy still works:
 
 ```powershell
 npx wrangler login
@@ -124,6 +128,7 @@ SkopSape/
 Read [CONTRIBUTING.md](CONTRIBUTING.md). Before opening a pull request:
 
 ```powershell
+npm run lint
 npm test
 npm run typecheck
 npm run build

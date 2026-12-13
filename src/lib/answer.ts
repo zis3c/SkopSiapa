@@ -103,7 +103,7 @@ export function validateAnswer(data: unknown): Answer | null {
     if (!item || typeof item !== "object") continue;
     const c = item as Record<string, unknown>;
     if (typeof c.scope !== "string" || !SCOPE_IDS.has(c.scope)) continue;
-    const reason = typeof c.reason === "string" ? stripDashes(c.reason.trim()).slice(0, 500) : "";
+    const reason = typeof c.reason === "string" ? stripDashes(c.reason.trim()).slice(0, 1000) : "";
     if (!reason) continue;
     recommendations.push({ scope: c.scope, confidence: clampConfidence(c.confidence), reason });
   }
@@ -123,12 +123,12 @@ export function validateAnswer(data: unknown): Answer | null {
   if (Array.isArray(d.steps)) {
     for (const s of d.steps) {
       if (steps.length >= 5) break;
-      if (typeof s === "string" && s.trim()) steps.push(stripDashes(s.trim()).slice(0, 200));
+      if (typeof s === "string" && s.trim()) steps.push(stripDashes(s.trim()).slice(0, 500));
     }
   }
 
   const note =
-    typeof d.note === "string" && d.note.trim() ? stripDashes(d.note.trim()).slice(0, 400) : undefined;
+    typeof d.note === "string" && d.note.trim() ? stripDashes(d.note.trim()).slice(0, 2000) : undefined;
 
   return { primary, recommendations, steps, ...(note ? { note } : {}) };
 }
@@ -197,7 +197,7 @@ export function parsePartialAnswer(raw: string): PartialAnswer | null {
       recommendations.push({
         scope: c.scope,
         confidence: hasReason ? clampConfidence(c.confidence) : null,
-        reason: hasReason ? stripDashes(c.reason as string).slice(0, 500) : "",
+        reason: hasReason ? stripDashes(c.reason as string).slice(0, 1000) : "",
       });
     }
   }
@@ -210,7 +210,7 @@ export function parsePartialAnswer(raw: string): PartialAnswer | null {
         .slice(0, 5)
     : [];
   const note =
-    typeof d.note === "string" && d.note.trim() ? stripDashes(d.note).slice(0, 400) : undefined;
+    typeof d.note === "string" && d.note.trim() ? stripDashes(d.note).slice(0, 2000) : undefined;
   return { primary, recommendations, steps, ...(note ? { note } : {}) };
 }
 

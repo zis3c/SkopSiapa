@@ -39,7 +39,14 @@ export function getModelInfo() {
   } catch {
     // keep raw string if not a valid URL
   }
-  return { model, host, session };
+  return {
+    model,
+    host,
+    session,
+    temperature: 0.2,
+    maxTokens: MAX_TOKENS,
+    configured: !!process.env.LLM_API_KEY,
+  };
 }
 
 function buildMessages(

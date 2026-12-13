@@ -14,4 +14,8 @@ All notable changes to SkopSiapa are recorded here. The format follows Keep a Ch
 - Light and dark themes, mobile layout, keyboard support, and a settings inspector for roles and API details.
 - Cloudflare Workers deployment through OpenNext and Wrangler.
 - Unit tests for scope data, answer validation, caching, prompt assembly, and the LLM client.
-- Repository documentation, CI, security workflow, Dependabot, issue templates, Code of Conduct, and MIT license.
+- ESLint with Next.js Core Web Vitals and TypeScript rules, failing on any warning.
+- CI workflow that runs lint, unit tests, typecheck, and build on every push and pull request.
+- Automatic Cloudflare deployment from `main` through GitHub Actions, with lint, tests, and typecheck as gates.
+- Security workflow with a weekly dependency audit, Dependabot updates, and issue and pull request templates.
+- Repository documentation, Code of Conduct, and MIT license.

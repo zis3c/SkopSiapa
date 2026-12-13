@@ -29,6 +29,7 @@ export type AssistantMessage = {
   document?: { name: string; content: string };
   status: AssistantStatus;
   startedAt: number;
+  thinkingMs?: number;
   rawText: string;
   thinkingText: string;
   answer?: Answer;
@@ -116,6 +117,7 @@ export function answerToPlainText(a: Answer): string {
 
 export function summarizeAnswer(a: Answer | undefined): string {
   if (!a) return "";
+  if (a.recommendations.length === 0) return (a.note ?? "").slice(0, 400);
   const names = a.recommendations
     .map((r) => getScope(r.scope)?.name)
     .filter(Boolean)

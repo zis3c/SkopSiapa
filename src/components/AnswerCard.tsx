@@ -1,8 +1,42 @@
 "use client";
 
 import { Info } from "lucide-react";
-import { getScope, type Scope } from "@/lib/scopes";
+import { getScope, SCOPES, type Scope } from "@/lib/scopes";
 import type { PartialAnswer } from "@/lib/answer";
+
+const ROLE_PATTERN = new RegExp(
+  `(${SCOPES.flatMap((s) => [s.name, s.nameMs])
+    .sort((a, b) => b.length - a.length)
+    .map((n) => n.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"))
+    .join("|")})`,
+  "gi",
+);
+
+function renderWithBoldRoles(text: string) {
+  const parts = text.split(ROLE_PATTERN);
+  return parts.map((part, idx) =>
+    idx % 2 === 1 ? (
+      <strong key={idx} className="font-semibold text-ink">
+        {part}
+      </strong>
+    ) : (
+      part
+    ),
+  );
+}
+
+function cleanReason(reason: string, info: Scope): string {
+  let text = reason.trim();
+  for (const label of [info.name, info.nameMs]) {
+    const escaped = label.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+    const re = new RegExp(`^${escaped}\\s*[:,-]?\\s*`, "i");
+    if (re.test(text)) {
+      text = text.replace(re, "");
+      break;
+    }
+  }
+  return text ? text.charAt(0).toUpperCase() + text.slice(1) : reason;
+}
 
 type Props = {
   answer: PartialAnswer;
@@ -37,16 +71,16 @@ export default function AnswerCard({
           : "start";
   const cursorClass = (id: string) => (cursorTarget === id ? " typing-cursor" : "");
 
-  if (isComplete && cards.length === 0) {
+  if (cards.length === 0 && (isComplete || answer.note)) {
+    const text =
+      answer.note ||
+      (isMalay
+        ? "Saya SkopSiapa, pembantu AI untuk rujukan skop kerja MT dan EXCO Persatuan STEM USAS yang disediakan untuk Madam Yan bagi Sem 1 2026/2027."
+        : "I am SkopSiapa, the AI assistant for Persatuan STEM USAS task and role routing prepared for Madam Yan for Sem 1 2026/2027.");
     return (
-      <div className="enter rounded-2xl border border-line bg-surface p-4">
-        <p className="text-[15px] leading-relaxed text-ink-2">
-          {answer.note ||
-            (isMalay
-              ? "Saya SkopSiapa, pembantu AI untuk rujukan skop kerja MT dan EXCO Persatuan STEM USAS yang disediakan untuk Madam Yan bagi Sem 1 2026/2027."
-              : "I am SkopSiapa, the AI assistant for Persatuan STEM USAS task and role routing prepared for Madam Yan for Sem 1 2026/2027.")}
-        </p>
-      </div>
+      <p className={`enter text-[13px] leading-relaxed text-ink sm:text-[15px]${cursorClass("note")}`}>
+        {renderWithBoldRoles(text)}
+      </p>
     );
   }
 
@@ -70,20 +104,22 @@ export default function AnswerCard({
                 <p className="text-xs text-muted">
                   {isMalay ? "Cadangan utama" : "Primary recommendation"} · {groupLabel(primary.info.group)}
                 </p>
-                <p className="mt-0.5 text-[17px] font-semibold leading-snug">{roleName(primary.info)}</p>
+                <p className="mt-0.5 text-[15px] font-semibold leading-snug sm:text-[17px]">
+                  {roleName(primary.info)}
+                </p>
               </div>
               {primary.confidence !== null && (
                 <ConfidenceBar value={primary.confidence} isPrimary />
               )}
             </div>
             <p
-              className={`mt-2.5 text-[15px] leading-relaxed text-ink-2${cursorClass(
+              className={`mt-1.5 text-[13px] leading-relaxed text-ink-2 sm:mt-2 sm:text-[15px]${cursorClass(
                 `reason-${primary.scope}`,
               )}`}
             >
-              {primary.reason}
+              {renderWithBoldRoles(cleanReason(primary.reason, primary.info))}
             </p>
-            <p className="mt-3 text-xs font-medium text-muted transition-colors group-hover:text-ink">
+            <p className="mt-2.5 text-[11px] font-medium text-muted transition-colors group-hover:text-ink sm:mt-3 sm:text-xs">
               {isMalay ? "Lihat skop kerja penuh" : "View full role scope"}
             </p>
           </button>
@@ -95,26 +131,26 @@ export default function AnswerCard({
           <h3 className="text-xs font-medium text-muted">
             {isMalay ? "Juga berkaitan" : "Also relevant"}
           </h3>
-          <ul className="mt-2 divide-y divide-line rounded-2xl border border-line">
+          <ul className="mt-2 divide-y divide-line overflow-hidden rounded-2xl border border-line">
             {secondary.map((item) => (
               <li key={item.scope}>
                 <button
                   type="button"
                   onClick={() => onSelectScope(item.info)}
-                  className="w-full px-4 py-3 text-left transition-colors duration-200 first:rounded-t-2xl last:rounded-b-2xl hover:bg-subtle"
+                  className="w-full px-4 py-3 text-left transition-colors duration-200 hover:bg-subtle"
                 >
                   <span className="flex items-center gap-3">
-                    <span className="min-w-0 flex-1 truncate text-sm font-medium">
+                    <span className="min-w-0 flex-1 truncate text-[13px] font-medium sm:text-sm">
                       {roleName(item.info)}
                     </span>
                     {item.confidence !== null && <ConfidenceBar value={item.confidence} />}
                   </span>
                   <span
-                    className={`mt-1 block text-sm leading-relaxed text-muted${cursorClass(
+                    className={`mt-1 block text-[13px] leading-relaxed text-muted sm:text-sm${cursorClass(
                       `reason-${item.scope}`,
                     )}`}
                   >
-                    {item.reason}
+                    {renderWithBoldRoles(cleanReason(item.reason, item.info))}
                   </span>
                 </button>
               </li>
@@ -130,14 +166,16 @@ export default function AnswerCard({
           </h3>
           <ol className="mt-2.5 space-y-2.5">
             {answer.steps.map((step, index) => (
-              <li key={index} className="flex gap-3 text-[15px] leading-relaxed">
+              <li key={index} className="flex gap-2.5 text-[13px] leading-relaxed sm:gap-3 sm:text-[15px]">
                 <span
                   className="mt-[3px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-subtle text-[11px] font-semibold tabular-nums text-ink-2"
                   aria-hidden
                 >
                   {index + 1}
                 </span>
-                <span className={`min-w-0 text-ink-2${cursorClass(`step-${index}`)}`}>{step}</span>
+                <span className={`min-w-0 text-ink-2${cursorClass(`step-${index}`)}`}>
+                  {renderWithBoldRoles(step)}
+                </span>
               </li>
             ))}
           </ol>
@@ -145,9 +183,11 @@ export default function AnswerCard({
       )}
 
       {answer.note && (
-        <section className="enter flex gap-2.5 rounded-2xl bg-subtle px-3.5 py-3">
-          <Info size={16} className="mt-0.5 shrink-0 text-muted" aria-hidden />
-          <p className={`text-sm leading-relaxed text-ink-2${cursorClass("note")}`}>{answer.note}</p>
+        <section className="enter flex items-start gap-2.5 rounded-2xl bg-subtle px-3.5 py-3">
+          <Info size={15} className="mt-[3px] shrink-0 text-muted" aria-hidden />
+          <p className={`text-[13px] leading-relaxed text-ink-2 sm:text-sm${cursorClass("note")}`}>
+            {renderWithBoldRoles(answer.note)}
+          </p>
         </section>
       )}
     </div>
@@ -155,20 +195,25 @@ export default function AnswerCard({
 }
 
 function ConfidenceBar({ value, isPrimary }: { value: number; isPrimary?: boolean }) {
+  const clamped = Math.max(0, Math.min(100, value));
+  // Smooth continuous hue: 0% red (0) -> 50% amber-yellow (45) -> 72% yellow-green (88) -> 100% emerald (142).
+  const hue =
+    clamped <= 50
+      ? Math.round((clamped / 50) * 45)
+      : Math.round(45 + ((clamped - 50) / 50) * 97);
+  const barColor = `hsl(${hue} 78% 46%)`;
+
   return (
     <span className="flex shrink-0 items-center gap-2" title={`Confidence ${value}%`}>
       <span className="h-1.5 w-12 overflow-hidden rounded-full bg-subtle" aria-hidden>
         <span
-          className={`block h-full rounded-full transition-[width] duration-500 ${
-            isPrimary ? "bg-accent" : "bg-line-strong"
-          }`}
-          style={{ width: `${value}%` }}
+          className="block h-full rounded-full transition-[width,background-color] duration-500"
+          style={{ width: `${clamped}%`, backgroundColor: barColor }}
         />
       </span>
       <span
-        className={`text-xs font-medium tabular-nums ${
-          isPrimary ? "text-accent-text" : "text-muted"
-        }`}
+        className="text-xs font-medium tabular-nums"
+        style={isPrimary ? { color: barColor } : undefined}
       >
         {value}%
       </span>

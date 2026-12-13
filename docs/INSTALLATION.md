@@ -38,6 +38,7 @@ Other scripts:
 | Command | What it does |
 | :--- | :--- |
 | `npm test` | Runs the Vitest suite. |
+| `npm run lint` | Runs ESLint with zero warnings allowed. |
 | `npm run typecheck` | Runs TypeScript without emitting output. |
 | `npm run build` | Production Next.js build with type checking. |
 | `npm run preview` | OpenNext build and local Cloudflare preview. |
@@ -71,6 +72,21 @@ npm run deploy
 - `routes[0].pattern`: custom domain, for example `skopsiapa.zis3c.dev`
 
 After the first deploy, confirm the domain is attached in the Cloudflare dashboard under Workers & Pages, then open the site and ask one question to verify the provider key.
+
+## Automatic deployment (GitHub Actions)
+
+`.github/workflows/deploy.yml` deploys on every push to `main` and can also be started manually from the Actions tab. It runs lint, unit tests, and typecheck before building with OpenNext and deploying with Wrangler.
+
+Add these repository secrets under Settings, Secrets and variables, Actions:
+
+| Secret | How to get it |
+| :--- | :--- |
+| `CLOUDFLARE_API_TOKEN` | Cloudflare dashboard, My Profile, API Tokens, Create Token, Custom token. Permissions: Account, Workers Scripts, Edit. Zone, Workers Routes, Edit. Zone, Zone, Read. Scope the zone to `zis3c.dev`. |
+| `CLOUDFLARE_ACCOUNT_ID` | Cloudflare dashboard, Workers & Pages, Account ID, or `npx wrangler whoami`. This repository already has it set. |
+
+Deploying updates the Worker code only. Runtime secrets such as `LLM_API_KEY` live on the Worker and are not changed by a deploy. Set or rotate them with `npx wrangler secret bulk .dev.vars`.
+
+If `CLOUDFLARE_API_TOKEN` is missing, the workflow stops early with a clear error. Add the token, then re-run the workflow from the Actions tab.
 
 ## Key rotation
 

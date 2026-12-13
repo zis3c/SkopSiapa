@@ -13,7 +13,7 @@ import {
 } from "@/lib/chat";
 import ThinkingBlock from "./ThinkingBlock";
 import AnswerCard from "./AnswerCard";
-import { useTypewriter } from "./hooks";
+import { useTypewriter } from "@/hooks/useChatTimers";
 
 type Props = {
   message: AssistantMessageType;
@@ -53,21 +53,21 @@ function AssistantMessage({
   );
 
   return (
-    <article className="flex gap-3 sm:gap-4" aria-busy={isTyping}>
+    <article className="flex items-start gap-2.5 sm:gap-3.5" aria-busy={isTyping}>
       <Image
-        src="/stem-logo.jpeg"
+        src="/stem-logo.png"
         alt=""
-        width={28}
-        height={28}
-        className="mt-0.5 h-7 w-7 shrink-0 rounded-full border border-line bg-surface object-cover"
+        width={22}
+        height={22}
+        className="mt-[3px] h-5.5 w-5.5 shrink-0 object-contain"
       />
-      <div className="min-w-0 flex-1 space-y-3">
+      <div className="min-w-0 flex-1 space-y-2.5">
         {message.status !== "error" && (
           <ThinkingBlock
             thinkingText={message.thinkingText}
             active={isThinkingActive}
             startedAt={message.startedAt}
-            thinkingMs={message.meta?.thinkingMs}
+            thinkingMs={message.thinkingMs ?? message.meta?.thinkingMs}
             fromCache={message.fromCache}
           />
         )}
@@ -193,7 +193,7 @@ function MetaBar({
     "flex h-8 w-8 items-center justify-center rounded-lg text-muted transition-all duration-200 hover:bg-hover hover:text-ink active:scale-95 disabled:opacity-40";
 
   return (
-    <div className="flex flex-wrap items-center gap-x-1 gap-y-1 pt-1">
+    <div className="flex flex-wrap items-center gap-x-1 gap-y-1 pt-0.5">
       {message.answer && (
         <button
           type="button"
@@ -219,7 +219,7 @@ function MetaBar({
       )}
 
       {meta && (
-        <dl className="ml-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-muted">
+        <dl className="ml-1 hidden flex-wrap items-center gap-x-3 gap-y-1 text-xs tabular-nums text-muted sm:flex">
           {message.fromCache ? (
             <div className="flex gap-1">
               <dt>Cached</dt>

@@ -16,12 +16,13 @@ npm run dev
 ## Checks before a pull request
 
 ```powershell
+npm run lint
 npm test
 npm run typecheck
 npm run build
 ```
 
-All three must pass. Build type checking runs as part of `next build`, so a green `typecheck` is not a substitute for a green build.
+All four must pass. Build type checking runs as part of `next build`, so a green `typecheck` is not a substitute for a green build.
 
 ## Code style
 

@@ -3,35 +3,38 @@
 import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 import type { Scope } from "@/lib/scopes";
+import { useModalTransition } from "@/hooks/useModalTransition";
 
 type Props = {
-  scope: Scope;
+  scope: Scope | null;
   onClose: () => void;
-  onAsk: (text: string) => void;
 };
 
-export default function ScopeModal({ scope, onClose, onAsk }: Props) {
-  const [isClosing, setIsClosing] = useState(false);
+export default function ScopeModal({ scope, onClose }: Props) {
+  const { shouldRender, isVisible } = useModalTransition(!!scope, 200);
+  const [dragY, setDragY] = useState(0);
+  const dragStartYRef = useRef<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
-
-  const requestClose = () => {
-    if (isClosing) return;
-    setIsClosing(true);
-    window.setTimeout(onClose, 180);
-  };
+  const lastScopeRef = useRef<Scope | null>(scope);
+  if (scope) lastScopeRef.current = scope;
+  const activeScope = scope ?? lastScopeRef.current;
 
   useEffect(() => {
+    if (!scope) return;
+    setDragY(0);
     const previousFocus = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") requestClose();
+      if (e.key === "Escape") onClose();
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       previousFocus?.focus?.();
     };
-  });
+  }, [scope, onClose]);
+
+  if (!shouldRender || !activeScope) return null;
 
   return (
     <div
@@ -44,62 +47,78 @@ export default function ScopeModal({ scope, onClose, onAsk }: Props) {
         type="button"
         aria-label="Close"
         tabIndex={-1}
-        onClick={requestClose}
-        className={`absolute inset-0 cursor-default bg-black/40 backdrop-blur-[2px] ${
-          isClosing ? "backdrop-exit" : "backdrop-enter"
+        onClick={onClose}
+        className={`absolute inset-0 cursor-default bg-black/45 backdrop-blur-[2px] transition-opacity duration-200 ${
+          isVisible ? "opacity-100" : "opacity-0"
         }`}
       />
       <div
-        className={`relative flex max-h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-line bg-surface shadow-2xl sm:rounded-3xl ${
-          isClosing ? "modal-exit" : "modal-enter"
+        style={
+          dragY > 0
+            ? { transform: `translateY(${dragY}px)`, transition: "none" }
+            : undefined
+        }
+        className={`relative flex max-h-[85dvh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl border border-line bg-surface shadow-2xl transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] sm:rounded-3xl ${
+          isVisible ? "translate-y-0 scale-100 opacity-100" : "translate-y-3 scale-[0.97] opacity-0"
         }`}
       >
-        <div className="flex items-start gap-3 px-5 pb-3 pt-5">
+        <div
+          onTouchStart={(e) => {
+            dragStartYRef.current = e.touches[0]?.clientY ?? null;
+          }}
+          onTouchMove={(e) => {
+            if (dragStartYRef.current === null) return;
+            const delta = (e.touches[0]?.clientY ?? 0) - dragStartYRef.current;
+            if (delta > 0) setDragY(delta);
+          }}
+          onTouchEnd={() => {
+            if (dragY > 85) onClose();
+            setDragY(0);
+            dragStartYRef.current = null;
+          }}
+          className="flex touch-none justify-center pt-2.5 pb-1 sm:hidden"
+        >
+          <span className="h-1 w-10 rounded-full bg-line-strong" aria-hidden />
+        </div>
+
+        <div className="flex items-start gap-3 border-b border-line px-5 pb-3.5 pt-3 sm:pt-4">
           <div className="min-w-0 flex-1">
             <p className="text-xs text-muted">
-              {scope.group === "MT" ? "Supreme Council (MT)" : "EXCO Bureau"}
+              {activeScope.group === "MT" ? "Supreme Council (MT)" : "EXCO Bureau"}
             </p>
-            <h2 id="scope-modal-title" className="mt-0.5 text-lg font-semibold leading-snug">
-              {scope.name}
+            <h2 id="scope-modal-title" className="mt-0.5 text-base font-semibold leading-snug sm:text-lg">
+              {activeScope.name}
             </h2>
-            <p className="mt-1 text-sm leading-relaxed text-muted">{scope.summary}</p>
           </div>
           <button
             ref={closeRef}
             type="button"
-            onClick={requestClose}
+            onClick={onClose}
             aria-label="Close"
-            className="-mr-1.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl text-muted transition-all duration-200 hover:bg-hover hover:text-ink active:scale-95"
+            className="-mr-1.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-muted transition-all duration-200 hover:bg-hover hover:text-ink active:scale-95"
           >
             <X size={18} />
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-5 pb-5">
-          <h3 className="text-xs font-medium text-muted">Responsibilities</h3>
-          <ul className="mt-2 space-y-2">
-            {scope.tasks.map((task) => (
-              <li key={task} className="flex gap-2.5 text-sm leading-relaxed text-ink-2">
-                <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-muted" aria-hidden />
+        <div className="min-h-0 flex-1 overflow-y-auto px-5 pt-4 pb-[max(1.75rem,env(safe-area-inset-bottom))] sm:pb-5">
+          <div className="rounded-2xl bg-subtle/70 px-3.5 py-2.5">
+            <p className="text-[13px] leading-relaxed text-ink sm:text-sm">{activeScope.summary}</p>
+          </div>
+
+          <h3 className="mt-4 text-[11px] font-medium uppercase tracking-wider text-muted">
+            Responsibilities
+          </h3>
+          <ol className="mt-2.5 space-y-2">
+            {activeScope.tasks.map((task, idx) => (
+              <li key={task} className="flex gap-2.5 text-[13px] leading-relaxed text-ink-2 sm:text-sm">
+                <span className="mt-[2px] font-mono text-[11px] font-semibold text-muted tabular-nums">
+                  {String(idx + 1).padStart(2, "0")}
+                </span>
                 <span>{task}</span>
               </li>
             ))}
-          </ul>
-
-          <h3 className="mt-5 text-xs font-medium text-muted">Example tasks (click to ask)</h3>
-          <ul className="mt-2 flex flex-wrap gap-1.5">
-            {scope.examples.map((example) => (
-              <li key={example}>
-                <button
-                  type="button"
-                  onClick={() => onAsk(`Who should handle: ${example}?`)}
-                  className="rounded-xl border border-line px-2.5 py-1.5 text-left text-xs text-ink-2 transition-all duration-200 hover:border-line-strong hover:bg-subtle active:scale-[0.98]"
-                >
-                  {example}
-                </button>
-              </li>
-            ))}
-          </ul>
+          </ol>
         </div>
       </div>
     </div>

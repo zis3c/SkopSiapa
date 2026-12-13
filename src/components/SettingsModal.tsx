@@ -1,58 +1,87 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ChevronRight, Cpu, Layers, Trash2, X } from "lucide-react";
+import { ArrowLeft, Cpu, Layers, X } from "lucide-react";
 import { SCOPES, type Scope } from "@/lib/scopes";
+import { useModalTransition } from "@/hooks/useModalTransition";
+import { RoleDetailView, RolesTab } from "./settings/RolesTab";
+import { ClearHistoryView, ModelApiTab, type ApiInfo } from "./settings/ModelApiTab";
 
-export type ApiInfo = {
-  model: string;
-  host: string;
-  session: string;
-};
+export type { ApiInfo };
 
 type Props = {
+  isOpen: boolean;
   initialTab?: "roles" | "api";
   apiInfo: ApiInfo | null;
+  isOffline: boolean;
   threadCount: number;
   onClose: () => void;
-  onSelectScope: (scope: Scope) => void;
+  onAsk: (text: string) => void;
   onClearAll: () => void;
 };
 
 export default function SettingsModal({
+  isOpen,
   initialTab = "roles",
   apiInfo,
+  isOffline,
   threadCount,
   onClose,
-  onSelectScope,
+  onAsk,
   onClearAll,
 }: Props) {
   const [tab, setTab] = useState<"roles" | "api">(initialTab);
+  const [activeScope, setActiveScope] = useState<Scope | null>(null);
   const [confirmClear, setConfirmClear] = useState(false);
-  const [isClosing, setIsClosing] = useState(false);
+  const { shouldRender, isVisible } = useModalTransition(isOpen, 220);
+  const contentRef = useRef<HTMLDivElement | null>(null);
+  const [contentHeight, setContentHeight] = useState<number | undefined>(undefined);
+  const [dragY, setDragY] = useState(0);
+  const dragStartYRef = useRef<number | null>(null);
   const closeRef = useRef<HTMLButtonElement>(null);
 
-  const requestClose = () => {
-    if (isClosing) return;
-    setIsClosing(true);
-    window.setTimeout(onClose, 180);
-  };
+  useEffect(() => {
+    if (isOpen) {
+      setTab(initialTab);
+      setActiveScope(null);
+      setConfirmClear(false);
+      setDragY(0);
+    }
+  }, [isOpen, initialTab]);
 
   useEffect(() => {
+    if (!isOpen) return;
     const previousFocus = document.activeElement as HTMLElement | null;
     closeRef.current?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") requestClose();
+      if (e.key === "Escape") {
+        if (activeScope) setActiveScope(null);
+        else onClose();
+      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       previousFocus?.focus?.();
     };
-  });
+  }, [isOpen, activeScope, onClose]);
 
-  const mtScopes = SCOPES.filter((s) => s.group === "MT");
-  const excoScopes = SCOPES.filter((s) => s.group === "EXCO");
+  useEffect(() => {
+    if (!shouldRender || !contentRef.current) return;
+    const el = contentRef.current;
+    const update = () => {
+      const next = el.scrollHeight;
+      if (next > 0) setContentHeight(next);
+    };
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [shouldRender, tab, activeScope, confirmClear]);
+
+  if (!shouldRender) return null;
+
+  const isSubView = !!activeScope || confirmClear;
 
   return (
     <div
@@ -65,185 +94,148 @@ export default function SettingsModal({
         type="button"
         aria-label="Close settings"
         tabIndex={-1}
-        onClick={requestClose}
-        className={`absolute inset-0 cursor-default bg-black/40 backdrop-blur-[2px] ${
-          isClosing ? "backdrop-exit" : "backdrop-enter"
+        onClick={onClose}
+        className={`absolute inset-0 cursor-default bg-black/45 backdrop-blur-[2px] transition-opacity duration-200 ${
+          isVisible ? "opacity-100" : "opacity-0"
         }`}
       />
       <div
-        className={`relative flex max-h-[85dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-line bg-surface shadow-2xl sm:rounded-3xl ${
-          isClosing ? "modal-exit" : "modal-enter"
+        style={
+          dragY > 0 ? { transform: `translateY(${dragY}px)`, transition: "none" } : undefined
+        }
+        className={`relative flex max-h-[88dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-line bg-surface shadow-2xl transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)] sm:rounded-3xl ${
+          isVisible ? "translate-y-0 scale-100 opacity-100" : "translate-y-3 scale-[0.97] opacity-0"
         }`}
       >
-        <div className="flex items-center gap-3 border-b border-line px-5 py-4">
-          <div className="min-w-0 flex-1">
-            <h2 id="settings-title" className="text-base font-semibold">
-              Settings
-            </h2>
-            <p className="text-xs text-muted">Persatuan STEM USAS · Session 2026/2027</p>
-          </div>
-          <button
-            ref={closeRef}
-            type="button"
-            onClick={requestClose}
-            aria-label="Close settings"
-            className="flex h-9 w-9 items-center justify-center rounded-xl text-muted transition-all duration-200 hover:bg-hover hover:text-ink active:scale-95"
-          >
-            <X size={18} />
-          </button>
+        <div
+          onTouchStart={(e) => {
+            dragStartYRef.current = e.touches[0]?.clientY ?? null;
+          }}
+          onTouchMove={(e) => {
+            if (dragStartYRef.current === null) return;
+            const delta = (e.touches[0]?.clientY ?? 0) - dragStartYRef.current;
+            if (delta > 0) setDragY(delta);
+          }}
+          onTouchEnd={() => {
+            if (dragY > 85) onClose();
+            setDragY(0);
+            dragStartYRef.current = null;
+          }}
+          className="flex touch-none justify-center pt-2.5 pb-1 sm:hidden"
+        >
+          <span className="h-1 w-10 rounded-full bg-line-strong" aria-hidden />
         </div>
 
-        <div className="flex gap-1 border-b border-line px-5 py-2">
-          <button
-            type="button"
-            onClick={() => setTab("roles")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium transition-all duration-200 ${
-              tab === "roles" ? "bg-subtle text-ink" : "text-muted hover:text-ink"
-            }`}
-          >
-            <Layers size={15} aria-hidden />
-            Roles &amp; Scopes ({SCOPES.length})
-          </button>
-          <button
-            type="button"
-            onClick={() => setTab("api")}
-            className={`inline-flex items-center gap-1.5 rounded-xl px-3 py-1.5 text-sm font-medium transition-all duration-200 ${
-              tab === "api" ? "bg-subtle text-ink" : "text-muted hover:text-ink"
-            }`}
-          >
-            <Cpu size={15} aria-hidden />
-            Model &amp; API
-          </button>
-        </div>
-
-        <div className="min-h-0 flex-1 overflow-y-auto p-5">
-          {tab === "roles" ? (
-            <div className="space-y-5">
-              <ScopeGroup
-                title="Supreme Council (MT)"
-                scopes={mtScopes}
-                onSelect={(s) => {
-                  onClose();
-                  onSelectScope(s);
+        <div className="flex items-center gap-3 border-b border-line px-4 py-3 sm:px-5 sm:py-4">
+          {isSubView ? (
+            <>
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveScope(null);
+                  setConfirmClear(false);
                 }}
-              />
-              <ScopeGroup
-                title="EXCO Bureaus"
-                scopes={excoScopes}
-                onSelect={(s) => {
-                  onClose();
-                  onSelectScope(s);
-                }}
-              />
-            </div>
+                className="-ml-1.5 inline-flex h-8 items-center gap-1.5 rounded-xl px-2 text-xs font-medium text-ink-2 transition-colors hover:bg-hover hover:text-ink"
+              >
+                <ArrowLeft size={15} />
+                <span>Back</span>
+              </button>
+              <div className="min-w-0 flex-1 text-right sm:text-left">
+                <h2 id="settings-title" className="truncate text-sm font-semibold">
+                  {activeScope ? activeScope.name : "Clear chat history"}
+                </h2>
+              </div>
+            </>
           ) : (
-            <div className="space-y-5">
-              <div className="rounded-2xl border border-line bg-bg/60 p-4">
-                <p className="text-xs font-medium text-muted">Active AI Configuration</p>
-                <dl className="mt-3 space-y-2.5 text-sm">
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-muted">Model</dt>
-                    <dd className="rounded-lg bg-subtle px-2.5 py-0.5 font-mono text-xs font-medium text-ink">
-                      {apiInfo?.model ?? "Loading..."}
-                    </dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-muted">API Provider</dt>
-                    <dd className="font-mono text-xs text-ink-2">{apiInfo?.host ?? "-"}</dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-muted">Session ID</dt>
-                    <dd className="font-mono text-xs text-ink-2">{apiInfo?.session ?? "-"}</dd>
-                  </div>
-                  <div className="flex items-center justify-between gap-4">
-                    <dt className="text-muted">Temperature / Max Tokens</dt>
-                    <dd className="font-mono text-xs text-ink-2">0.2 · 2000</dd>
-                  </div>
-                </dl>
+            <>
+              <div className="min-w-0 flex-1">
+                <h2 id="settings-title" className="text-sm font-semibold sm:text-base">
+                  Settings
+                </h2>
+                <p className="text-[11px] text-muted sm:text-xs">
+                  Persatuan STEM USAS, Sem 1 2026/2027
+                </p>
               </div>
-
-              <div className="rounded-2xl border border-line p-4">
-                <div className="flex items-center justify-between gap-3">
-                  <div>
-                    <p className="text-sm font-medium">Local Chat History &amp; Cache</p>
-                    <p className="text-xs text-muted">
-                      {threadCount} {threadCount === 1 ? "conversation" : "conversations"} stored in this browser.
-                    </p>
-                  </div>
-                  {!confirmClear ? (
-                    <button
-                      type="button"
-                      onClick={() => setConfirmClear(true)}
-                      disabled={threadCount === 0}
-                      className="inline-flex items-center gap-1.5 rounded-xl border border-line px-3 py-1.5 text-xs font-medium text-danger transition-all duration-200 hover:bg-danger-soft disabled:cursor-not-allowed disabled:opacity-40"
-                    >
-                      <Trash2 size={14} aria-hidden />
-                      Clear all
-                    </button>
-                  ) : (
-                    <div className="flex items-center gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => setConfirmClear(false)}
-                        className="rounded-xl px-2.5 py-1.5 text-xs text-muted hover:bg-hover"
-                      >
-                        Cancel
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => {
-                          onClearAll();
-                          setConfirmClear(false);
-                        }}
-                        className="rounded-xl bg-danger px-3 py-1.5 text-xs font-medium text-white transition-opacity hover:opacity-90"
-                      >
-                        Confirm
-                      </button>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
+              <button
+                ref={closeRef}
+                type="button"
+                onClick={onClose}
+                aria-label="Close settings"
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl text-muted transition-all duration-200 hover:bg-hover hover:text-ink active:scale-95"
+              >
+                <X size={18} />
+              </button>
+            </>
           )}
         </div>
-      </div>
-    </div>
-  );
-}
 
-function ScopeGroup({
-  title,
-  scopes,
-  onSelect,
-}: {
-  title: string;
-  scopes: Scope[];
-  onSelect: (s: Scope) => void;
-}) {
-  return (
-    <div>
-      <p className="mb-2 text-xs font-medium text-muted">{title}</p>
-      <ul className="divide-y divide-line rounded-2xl border border-line">
-        {scopes.map((s) => (
-          <li key={s.id}>
+        {!isSubView && (
+          <div className="flex gap-1.5 border-b border-line px-4 py-2 sm:px-5">
             <button
               type="button"
-              onClick={() => onSelect(s)}
-              className="group flex w-full items-center gap-3 px-4 py-2.5 text-left transition-colors first:rounded-t-2xl last:rounded-b-2xl hover:bg-subtle"
+              onClick={() => setTab("roles")}
+              aria-label={`Roles & Scopes (${SCOPES.length})`}
+              title={`Roles & Scopes (${SCOPES.length})`}
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition-all duration-200 sm:py-1.5 sm:text-sm ${
+                tab === "roles" ? "bg-subtle text-ink" : "text-muted hover:text-ink"
+              }`}
             >
-              <span className="min-w-0 flex-1">
-                <span className="block truncate text-sm font-medium text-ink">{s.name}</span>
-                <span className="block truncate text-xs text-muted">{s.summary}</span>
-              </span>
-              <ChevronRight
-                size={15}
-                className="shrink-0 text-muted transition-transform duration-200 group-hover:translate-x-0.5 group-hover:text-ink"
-                aria-hidden
-              />
+              <Layers size={16} aria-hidden />
+              <span className="hidden sm:inline">Roles &amp; Scopes ({SCOPES.length})</span>
             </button>
-          </li>
-        ))}
-      </ul>
+            <button
+              type="button"
+              onClick={() => setTab("api")}
+              aria-label="Model & API"
+              title="Model & API"
+              className={`inline-flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 text-xs font-medium transition-all duration-200 sm:py-1.5 sm:text-sm ${
+                tab === "api" ? "bg-subtle text-ink" : "text-muted hover:text-ink"
+              }`}
+            >
+              <Cpu size={16} aria-hidden />
+              <span className="hidden sm:inline">Model &amp; API</span>
+            </button>
+          </div>
+        )}
+
+        <div
+          className="min-h-0 overflow-hidden transition-[height] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]"
+          style={{ height: contentHeight !== undefined ? `${contentHeight}px` : "auto" }}
+        >
+          <div
+            ref={contentRef}
+            className="max-h-[68dvh] overflow-y-auto px-4 pt-4 pb-[max(1.75rem,env(safe-area-inset-bottom))] sm:p-5"
+          >
+            {confirmClear ? (
+              <ClearHistoryView
+                threadCount={threadCount}
+                onCancel={() => setConfirmClear(false)}
+                onConfirm={() => {
+                  onClearAll();
+                  setConfirmClear(false);
+                }}
+              />
+            ) : activeScope ? (
+              <RoleDetailView
+                scope={activeScope}
+                onAskExample={(text) => {
+                  onClose();
+                  onAsk(text);
+                }}
+              />
+            ) : tab === "roles" ? (
+              <RolesTab onSelectScope={setActiveScope} />
+            ) : (
+              <ModelApiTab
+                apiInfo={apiInfo}
+                isOffline={isOffline}
+                threadCount={threadCount}
+                onRequestClear={() => setConfirmClear(true)}
+              />
+            )}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }

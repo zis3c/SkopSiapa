@@ -33,11 +33,11 @@ export default function StatusPage({
           className="inline-flex items-center gap-2 opacity-85 transition-opacity hover:opacity-100"
         >
           <Image
-            src="/stem-logo.jpeg"
+            src="/stem-logo.png"
             alt="SkopSiapa"
-            width={22}
-            height={22}
-            className="h-5.5 w-5.5 rounded-full object-cover"
+            width={20}
+            height={20}
+            className="h-5 w-5 object-contain"
           />
           <span className="font-logo text-sm font-bold text-ink">SkopSiapa</span>
         </Link>

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { ChevronRight } from "lucide-react";
 import { formatDuration } from "@/lib/chat";
-import { useElapsedTimer } from "./hooks";
+import { useElapsedTimer } from "@/hooks/useChatTimers";
 
 type Props = {
   thinkingText: string;
@@ -46,7 +46,7 @@ export default function ThinkingBlock({
         onClick={() => hasThinking && setExpanded((prev) => !prev)}
         aria-expanded={hasThinking ? expanded : undefined}
         disabled={!hasThinking}
-        className="group -ml-1.5 inline-flex min-h-8 items-center gap-1.5 rounded-lg px-1.5 text-muted transition-colors duration-200 enabled:hover:text-ink disabled:cursor-default"
+        className="group -ml-1.5 inline-flex min-h-7 items-center gap-1.5 rounded-lg px-1.5 text-muted transition-colors duration-200 enabled:hover:text-ink disabled:cursor-default"
       >
         <span className={active ? "shimmer font-medium" : "font-medium"}>{label}</span>
         <span className="tabular-nums">{formatDuration(durationMs)}</span>
