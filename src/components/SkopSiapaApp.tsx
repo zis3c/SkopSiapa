@@ -266,9 +266,9 @@ export default function SkopSiapaApp() {
             type="button"
             onClick={() => setIsMobileMenuOpen(true)}
             aria-label="Open menu"
-            className="flex h-8 w-8 items-center justify-center rounded-xl text-muted transition-all duration-200 hover:bg-hover hover:text-ink active:scale-95 md:hidden"
+            className="flex h-10 w-10 items-center justify-center rounded-xl text-muted transition-all duration-200 hover:bg-hover hover:text-ink active:scale-95 md:hidden"
           >
-            <Menu size={16} />
+            <Menu size={18} />
           </button>
           <div
             className={`hidden transition-all duration-200 md:flex ${
@@ -299,7 +299,7 @@ export default function SkopSiapaApp() {
               onClick={handleNewChat}
               aria-label={t(lang, "New chat", "Sembang baharu")}
               title={t(lang, "New chat", "Sembang baharu")}
-              className="flex h-8 w-8 items-center justify-center rounded-xl text-ink transition-all duration-200 hover:bg-hover active:scale-95 md:hidden"
+              className="flex h-10 w-10 items-center justify-center rounded-xl text-ink transition-all duration-200 hover:bg-hover active:scale-95 md:hidden"
             >
               <SquarePen size={18} />
             </button>
@@ -327,28 +327,28 @@ export default function SkopSiapaApp() {
           <main
             ref={scrollContainerRef}
             onScroll={handleScroll}
-            className={`min-h-0 overflow-y-auto px-3 transition-[flex-grow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-4 ${
-              isEmpty ? "flex flex-1 flex-col justify-end pb-3" : "flex-1"
+            className={`min-h-0 overflow-y-auto px-4 transition-[flex-grow] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+              isEmpty ? "flex flex-1 flex-col justify-center py-6 md:justify-end md:pb-3 md:pt-0" : "flex-1"
             }`}
           >
             {isEmpty ? (
-              <div className="mx-auto w-full max-w-2xl pb-1">
+              <div className="mx-auto w-full max-w-2xl pb-2 md:pb-1">
                 <div className="enter flex flex-col items-center text-center">
-                  <h1 className="text-2xl font-semibold tracking-tight sm:text-4xl">
+                  <h1 className="text-[26px] font-semibold leading-tight tracking-tight sm:text-4xl">
                     {t(lang, "Who should handle this?", "Sapa yang patut uruskan ini?")}
                   </h1>
-                  <p className="mt-1.5 max-w-md text-xs text-muted sm:mt-2 sm:text-[15px]">
-                    {t(lang, "Need help with a task? Find out which MT or EXCO handles it.", "Ketahui MT atau EXCO yang uruskan.")}
+                  <p className="mt-2 text-[13px] leading-relaxed text-muted sm:text-[15px]">
+                    {t(lang, "Find out which MT or EXCO handles it.", "Ketahui MT atau EXCO yang uruskan.")}
                   </p>
                 </div>
-                <div className="mt-4 grid grid-cols-2 gap-2 sm:mt-6">
+                <div className="mt-6 grid grid-cols-1 gap-2.5 sm:grid-cols-2">
                   {suggestions.map((suggestion, index) => (
                     <button
                       key={suggestion}
                       type="button"
                       onClick={() => handleSend(suggestion)}
                       style={{ animationDelay: `${60 + index * 35}ms` }}
-                      className="enter truncate whitespace-nowrap rounded-xl border border-line px-2.5 py-1.5 text-left text-[11px] text-ink-2 transition-colors duration-150 hover:border-line-strong hover:bg-subtle hover:text-ink active:scale-[0.99] sm:rounded-2xl sm:px-3.5 sm:py-2.5 sm:text-[13px]"
+                      className="enter flex min-h-[44px] items-center rounded-2xl border border-line px-4 py-2.5 text-left text-[13px] leading-snug text-ink-2 transition-colors duration-150 hover:border-line-strong hover:bg-subtle hover:text-ink active:scale-[0.99] sm:truncate sm:whitespace-nowrap sm:px-3.5"
                     >
                       {suggestion}
                     </button>
@@ -389,7 +389,7 @@ export default function SkopSiapaApp() {
           <footer
             className={`relative shrink-0 px-3 transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] sm:px-4 ${
               isEmpty
-                ? "pb-[max(26vh,env(safe-area-inset-bottom))]"
+                ? "pb-[max(0.75rem,env(safe-area-inset-bottom))] md:pb-[max(26vh,env(safe-area-inset-bottom))]"
                 : "pb-[max(0.75rem,env(safe-area-inset-bottom))]"
             }`}
           >

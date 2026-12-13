@@ -58,7 +58,7 @@ const Composer = forwardRef<HTMLTextAreaElement | null, Props>(function Composer
         }}
         placeholder={t(lang, "Ask who should handle a task or situation...", "Tanya sapa patut uruskan sesuatu tugasan...")}
         aria-label={t(lang, "Ask a question", "Tanya soalan")}
-        className="block max-h-[200px] min-h-[42px] w-full resize-none bg-transparent px-4 pt-3 pb-1 text-[13px] leading-relaxed outline-none placeholder:text-muted sm:min-h-[50px] sm:pt-3.5 sm:text-[15px]"
+        className="block max-h-[200px] min-h-[46px] w-full resize-none bg-transparent px-4 pt-3.5 pb-1.5 text-[15px] leading-relaxed outline-none placeholder:text-muted sm:min-h-[50px]"
       />
 
       <div className="flex items-center gap-2 px-3 pb-2.5">
@@ -93,7 +93,7 @@ const Composer = forwardRef<HTMLTextAreaElement | null, Props>(function Composer
             onClick={onStop}
             aria-label={t(lang, "Stop generating", "Hentikan penjanaan")}
             title={t(lang, "Stop", "Hentikan")}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-ink text-bg transition-opacity duration-200 hover:opacity-85 active:scale-95"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-ink text-bg transition-opacity duration-200 hover:opacity-85 active:scale-95 sm:h-8 sm:w-8"
           >
             <span className="h-2.5 w-2.5 rounded-[2px] bg-current" aria-hidden />
           </button>
@@ -103,7 +103,7 @@ const Composer = forwardRef<HTMLTextAreaElement | null, Props>(function Composer
             onClick={onSubmit}
             disabled={!canSubmit}
             aria-label={t(lang, "Send question", "Hantar soalan")}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e2a647] text-[#1c1b19] transition-all duration-200 hover:bg-[#ebb763] active:scale-95 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted"
+            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[#e2a647] text-[#1c1b19] transition-all duration-200 hover:bg-[#ebb763] active:scale-95 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted sm:h-8 sm:w-8"
           >
             <ArrowUp size={16} strokeWidth={2.25} />
           </button>
