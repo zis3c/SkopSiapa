@@ -22,6 +22,7 @@
   --accent-text: #8a560a;
   --danger: #b4351f;
   --danger-soft: #fbeae5;
+  --danger-ink: #ffffff;
   --shadow-composer: 0 2px 6px rgb(27 26 23 / 0.04), 0 12px 32px rgb(27 26 23 / 0.06);
   color-scheme: light;
 }
@@ -43,6 +44,7 @@
   --accent-text: #ebb763;
   --danger: #f08a73;
   --danger-soft: #3a221c;
+  --danger-ink: #1c1b19;
   --shadow-composer: 0 2px 8px rgb(0 0 0 / 0.2), 0 14px 36px rgb(0 0 0 / 0.28);
   color-scheme: dark;
 }
@@ -64,6 +66,7 @@
   --color-accent-text: var(--accent-text);
   --color-danger: var(--danger);
   --color-danger-soft: var(--danger-soft);
+  --color-danger-ink: var(--danger-ink);
   --font-sans: var(--font-body), ui-sans-serif, system-ui, sans-serif;
   --font-logo: var(--font-logo), var(--font-body), ui-sans-serif, system-ui, sans-serif;
 }
