@@ -166,7 +166,7 @@ export default function AnswerCard({
           </h3>
           <ol className="mt-2.5 space-y-2.5">
             {answer.steps.map((step, index) => (
-              <li key={index} className="flex gap-2.5 text-[13px] leading-relaxed sm:gap-3 sm:text-[15px]">
+              <li key={index} className="flex gap-2.5 text-[13px] leading-relaxed sm:gap-3 sm:text-sm">
                 <span
                   className="mt-[3px] flex h-5 w-5 shrink-0 items-center justify-center rounded-full bg-subtle text-[11px] font-semibold tabular-nums text-ink-2"
                   aria-hidden
@@ -183,9 +183,9 @@ export default function AnswerCard({
       )}
 
       {answer.note && (
-        <section className="enter flex items-start gap-2.5 rounded-2xl bg-subtle px-3.5 py-3">
-          <Info size={15} className="mt-[3px] shrink-0 text-muted" aria-hidden />
-          <p className={`text-[13px] leading-relaxed text-ink-2 sm:text-sm${cursorClass("note")}`}>
+        <section className="enter flex items-start gap-2.5 rounded-2xl bg-subtle px-3.5 py-3 text-[13px] sm:text-sm">
+          <Info aria-hidden className="mt-[0.2em] h-[1em] w-[1em] shrink-0 text-muted" />
+          <p className={`leading-relaxed text-ink-2${cursorClass("note")}`}>
             {renderWithBoldRoles(answer.note)}
           </p>
         </section>

@@ -103,9 +103,13 @@ export default function SettingsModal({
         aria-label="Close settings"
         tabIndex={-1}
         onClick={onClose}
-        className={`absolute inset-0 cursor-default bg-black/45 transition-[opacity,backdrop-filter] duration-300 ease-out ${
-          isVisible ? "opacity-100 backdrop-blur-[6px]" : "opacity-0 backdrop-blur-none"
-        }`}
+        className="absolute inset-0 cursor-default bg-black/45"
+        style={{
+          transition: "opacity 300ms ease-out, backdrop-filter 300ms ease-out, -webkit-backdrop-filter 300ms ease-out",
+          opacity: isVisible ? 1 : 0,
+          backdropFilter: isVisible ? "blur(6px)" : "blur(0px)",
+          WebkitBackdropFilter: isVisible ? "blur(6px)" : "blur(0px)",
+        }}
       />
       <div
         style={
@@ -114,7 +118,7 @@ export default function SettingsModal({
         className={`relative flex max-h-[88dvh] w-full max-w-xl flex-col overflow-hidden rounded-t-3xl border border-line bg-surface shadow-2xl transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform sm:rounded-3xl ${
           isVisible
             ? "translate-y-0 scale-100 opacity-100"
-            : "translate-y-full scale-[0.97] opacity-0 sm:translate-y-3"
+            : "translate-y-full scale-100 opacity-0 sm:translate-y-3 sm:scale-[0.97]"
         }`}
       >
         <div
