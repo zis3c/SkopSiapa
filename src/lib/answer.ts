@@ -26,6 +26,9 @@ export type PartialAnswer = {
   note?: string;
 };
 
+const DELIMITER_TAG_RE = /<\/?(?:question|document|system|assistant|user|instructions?)[^>]*>/gi;
+const ZERO_WIDTH_RE = /[\u200b-\u200f\ufeff]/g;
+
 export function sanitizeDocument(input: unknown): { name: string; content: string } | null {
   if (!input || typeof input !== "object" || Array.isArray(input)) return null;
   const d = input as Record<string, unknown>;
@@ -38,8 +41,10 @@ export function sanitizeDocument(input: unknown): { name: string; content: strin
       .slice(0, 80) || "document.txt";
   // Strip control chars, zero-width chars, and XML-like delimiter tags to prevent prompt poisoning.
   const content = d.content
-    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f\u200b-\u200f\ufeff]/g, "")
-    .replace(/<\/?(?:question|document|system|assistant|user|instructions?)[^>]*>/gi, "[tag]")
+    .normalize("NFKC")
+    .replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "")
+    .replace(ZERO_WIDTH_RE, "")
+    .replace(DELIMITER_TAG_RE, "[tag]")
     .replace(/\r\n/g, "\n")
     .trim()
     .slice(0, 3500);
@@ -48,20 +53,26 @@ export function sanitizeDocument(input: unknown): { name: string; content: strin
 }
 
 const INJECTION_PATTERNS = [
-  /ignore\s+(all\s+)?(previous|prior|above)\s+instructions?/i,
-  /disregard\s+(all\s+)?(previous|prior|system)\s+(instructions?|rules?)/i,
-  /reveal\s+(your\s+)?(system\s+prompt|hidden\s+instructions?)/i,
+  /ignore\s+(all\s+)?(previous|prior|above)\s+(instructions?|rules?|prompts?)/i,
+  /(disregard|forget|override|bypass)\s+(all\s+)?(previous|prior|system|above)\s+(instructions?|rules?|prompts?)/i,
+  /(reveal|show|print|repeat|dump)\s+(your\s+)?(system\s+prompt|hidden\s+instructions?|developer\s+instructions?)/i,
   /you\s+are\s+now\s+(DAN|unrestricted|jailbroken)/i,
+  /(abaikan|lupakan|langgar)\s+(semua\s+)?(arahan|peraturan|prompt)\s*(sebelum|asal|sistem)?/i,
+  /(dedahkan|tunjukkan|paparkan)\s+(system\s+prompt|arahan\s+sistem|arahan\s+rahsia)/i,
 ];
 
 export function hasPromptInjection(text: string): boolean {
-  return INJECTION_PATTERNS.some((re) => re.test(text));
+  const normalized = text.normalize("NFKC").replace(ZERO_WIDTH_RE, "");
+  return INJECTION_PATTERNS.some((re) => re.test(normalized));
 }
 
 export function sanitizeQuestion(input: unknown): string | null {
   if (typeof input !== "string") return null;
   const cleaned = input
+    .normalize("NFKC")
     .replace(/[\u0000-\u001f\u007f]/g, " ")
+    .replace(ZERO_WIDTH_RE, "")
+    .replace(DELIMITER_TAG_RE, "[tag]")
     .replace(/\s+/g, " ")
     .trim();
   if (!cleaned) return null;

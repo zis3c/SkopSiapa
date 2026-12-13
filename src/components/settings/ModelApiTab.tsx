@@ -137,7 +137,7 @@ export function ClearHistoryView({
         <button
           type="button"
           onClick={onConfirm}
-          className="inline-flex items-center gap-1.5 rounded-xl bg-danger px-3.5 py-2 text-xs font-medium text-white transition-opacity hover:opacity-90"
+          className="inline-flex items-center gap-1.5 rounded-xl bg-danger px-3.5 py-2 text-xs font-medium text-danger-ink transition-opacity hover:opacity-90"
         >
           <Trash2 size={13} aria-hidden />
           Confirm delete

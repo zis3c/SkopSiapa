@@ -48,8 +48,16 @@ export function buildHistoryMessages(input: unknown): HistoryMessage[] {
     if (!m || typeof m !== "object") continue;
     const x = m as Record<string, unknown>;
     if (x.role !== "user" && x.role !== "assistant") continue;
-    if (typeof x.content !== "string" || !x.content.trim()) continue;
-    valid.push({ role: x.role, content: x.content.trim().slice(0, 500) });
+    if (typeof x.content !== "string") continue;
+    const cleaned = x.content
+      .normalize("NFKC")
+      .replace(/[\u0000-\u001f\u007f\u200b-\u200f\ufeff]/g, " ")
+      .replace(/<\/?(?:question|document|system|assistant|user|instructions?)[^>]*>/gi, "[tag]")
+      .replace(/\s+/g, " ")
+      .trim()
+      .slice(0, 500);
+    if (!cleaned) continue;
+    valid.push({ role: x.role, content: cleaned });
   }
   return valid.slice(-6);
 }

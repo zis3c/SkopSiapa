@@ -10,3 +10,6 @@ coverage/
 *.log
 .DS_Store
 tsconfig.tsbuildinfo
+
+# Remotion video workspace (local only). Rendered outputs live in public/videos.
+video/

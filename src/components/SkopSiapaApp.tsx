@@ -7,7 +7,9 @@ import ScopeModal from "./ScopeModal";
 import SettingsModal, { type ApiInfo } from "./SettingsModal";
 import Composer from "./Composer";
 import AssistantMessage from "./AssistantMessage";
+import { TurnstileWidget } from "./TurnstileWidget";
 import { saveStorage, useChatSession } from "@/hooks/useChatSession";
+import { logConsoleBanner } from "@/lib/consoleBanner";
 import type { Scope } from "@/lib/scopes";
 
 const THEME_KEY = "skopsiapa_theme";
@@ -48,6 +50,17 @@ export default function SkopSiapaApp() {
     requestAnimationFrame(() => inputRef.current?.focus());
   }, []);
 
+  const turnstileTokenRef = useRef("");
+  const turnstileResetRef = useRef<(() => void) | null>(null);
+  const handleTurnstileToken = useCallback((token: string) => {
+    turnstileTokenRef.current = token;
+  }, []);
+  const getTurnstileToken = useCallback(() => turnstileTokenRef.current, []);
+  const handleAfterFinish = useCallback(() => {
+    focusInput();
+    turnstileResetRef.current?.();
+  }, [focusInput]);
+
   const {
     threads,
     activeThreadId,
@@ -61,13 +74,14 @@ export default function SkopSiapaApp() {
     selectThread,
     deleteThread,
     clearAllHistory,
-  } = useChatSession(isReady, focusInput);
+  } = useChatSession(isReady, handleAfterFinish, getTurnstileToken);
 
   useEffect(() => {
     setTheme(window.document.documentElement.dataset.theme === "dark" ? "dark" : "light");
     setIsOffline(!navigator.onLine);
     setSuggestions([...SUGGESTION_POOL].sort(() => Math.random() - 0.5).slice(0, 4));
     setIsReady(true);
+    logConsoleBanner();
 
     if ("serviceWorker" in navigator) {
       navigator.serviceWorker.register("/sw.js").catch(() => {
@@ -371,6 +385,11 @@ export default function SkopSiapaApp() {
             )}
             <div className="mx-auto w-full max-w-2xl">
               {composer}
+              <TurnstileWidget
+                theme={theme}
+                onTokenChange={handleTurnstileToken}
+                resetRef={turnstileResetRef}
+              />
               <p
                 className={`mt-1.5 text-center text-[11px] text-muted transition-opacity duration-300 sm:text-xs ${
                   isEmpty ? "opacity-0" : "opacity-100"
