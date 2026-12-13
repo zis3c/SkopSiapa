@@ -39,10 +39,10 @@ Browser (React)
 2. The route:
    - resolves the client IP from `cf-connecting-ip` or `x-forwarded-for`,
    - allows 30 requests per hour per IP using an in-memory map,
-   - trims the question to 500 characters,
+   - trims the question to 4000 characters,
    - sanitizes an optional document (control characters, delimiter tags, maximum 3500 characters),
    - rejects prompt-injection text with HTTP 422,
-   - keeps the last 6 history messages at 500 characters each.
+   - keeps the last 6 history messages at 1000 characters each.
 3. The provider stream is proxied as NDJSON. Thinking deltas and text deltas are forwarded as they arrive. Usage is forwarded when the provider reports it.
 4. When the stream ends, the server parses the collected text as JSON, validates role ids and limits, and emits the final `done` event. Invalid output becomes an `error` event.
 5. The client renders the answer, records timing and token metadata, appends the thread, and writes the answer to the local cache.

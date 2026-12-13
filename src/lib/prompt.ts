@@ -55,7 +55,7 @@ export function buildHistoryMessages(input: unknown): HistoryMessage[] {
       .replace(/<\/?(?:question|document|system|assistant|user|instructions?)[^>]*>/gi, "[tag]")
       .replace(/\s+/g, " ")
       .trim()
-      .slice(0, 500);
+      .slice(0, 1000);
     if (!cleaned) continue;
     valid.push({ role: x.role, content: cleaned });
   }

@@ -66,6 +66,8 @@ export function hasPromptInjection(text: string): boolean {
   return INJECTION_PATTERNS.some((re) => re.test(normalized));
 }
 
+export const MAX_QUESTION_CHARS = 4000;
+
 export function sanitizeQuestion(input: unknown): string | null {
   if (typeof input !== "string") return null;
   const cleaned = input
@@ -76,7 +78,7 @@ export function sanitizeQuestion(input: unknown): string | null {
     .replace(/\s+/g, " ")
     .trim();
   if (!cleaned) return null;
-  return cleaned.slice(0, 500);
+  return cleaned.slice(0, MAX_QUESTION_CHARS);
 }
 
 export function buildCacheKey(question: string): string {

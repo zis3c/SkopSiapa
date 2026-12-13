@@ -3,6 +3,7 @@
 import { forwardRef, useEffect, useImperativeHandle, useRef } from "react";
 import { ArrowUp } from "lucide-react";
 import { t, type Lang } from "@/lib/lang";
+import { MAX_QUESTION_CHARS } from "@/lib/answer";
 
 type Props = {
   lang?: Lang;
@@ -17,7 +18,7 @@ type Props = {
   autoFocus?: boolean;
 };
 
-const MAX_CHARS = 500;
+const MAX_CHARS = MAX_QUESTION_CHARS;
 
 const Composer = forwardRef<HTMLTextAreaElement | null, Props>(function Composer(
   { value, onChange, modelName, isOffline, isConfigured = true, onSubmit, onStop, isBusy, autoFocus, lang = "en" },
@@ -63,7 +64,7 @@ const Composer = forwardRef<HTMLTextAreaElement | null, Props>(function Composer
 
       <div className="flex items-center gap-2 px-3 pb-2.5">
         <div className="min-w-0 flex-1 pl-1 text-xs text-muted">
-          {value.length > 400 ? (
+          {value.length > MAX_CHARS - 100 ? (
             <span className="tabular-nums">
               {value.length}/{MAX_CHARS}
             </span>

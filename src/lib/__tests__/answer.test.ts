@@ -17,10 +17,15 @@ describe("sanitizeQuestion", () => {
     expect(sanitizeQuestion(123)).toBeNull();
     expect(sanitizeQuestion(undefined)).toBeNull();
   });
-  it("caps length at 500 chars", () => {
+  it("keeps long scenario questions intact", () => {
     const q = sanitizeQuestion("a".repeat(800));
     expect(q).not.toBeNull();
-    expect(q!.length).toBe(500);
+    expect(q!.length).toBe(800);
+  });
+  it("caps length at 4000 chars", () => {
+    const q = sanitizeQuestion("a".repeat(5000));
+    expect(q).not.toBeNull();
+    expect(q!.length).toBe(4000);
   });
 });
 

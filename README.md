@@ -38,7 +38,7 @@ SkopSiapa is an AI task-routing assistant for **Persatuan Sains Teknologi dan Mu
 - **Valid role ids only:** model output is validated against the known role list, and unknown ids are rejected.
 - **Prompt-injection checks:** instruction-override text in the question or attached document is blocked before the model is called.
 - **No personal data:** the system prompt forbids names, phone numbers, and matric numbers, and the repository never includes them.
-- **Input limits:** questions are capped at 500 characters, history at the last 6 messages, and rate is capped at 30 requests per hour per IP.
+- **Input limits:** questions are capped at 4000 characters, history at the last 6 messages (1000 characters each), and rate is capped at 30 requests per hour per IP.
 
 ### Chat experience
 

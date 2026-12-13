@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { buildCacheKey } from "@/lib/answer";
+import { buildCacheKey, MAX_QUESTION_CHARS } from "@/lib/answer";
 import { findCachedAnswer, readCache, upsertCache } from "@/lib/cache";
 import { detectLang } from "@/lib/lang";
 import {
@@ -120,7 +120,7 @@ export function useChatSession(isReady: boolean, onAfterFinish?: () => void) {
   const submitQuestion = useCallback(
     async (rawInput: string, options: { appendUser?: boolean; bypassCache?: boolean } = {}) => {
       const { appendUser = true, bypassCache = false } = options;
-      const question = rawInput.trim().slice(0, 500);
+      const question = rawInput.trim().slice(0, MAX_QUESTION_CHARS);
       if (!question || abortControllerRef.current) return;
 
       const replyLang = detectLang(question);

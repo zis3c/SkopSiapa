@@ -41,10 +41,10 @@ Streams an answer for a question.
 
 | Field | Type | Limits |
 | :--- | :--- | :--- |
-| `question` | string | Required, 500 characters after trimming. |
+| `question` | string | Required, 4000 characters after trimming. |
 | `document.name` | string | Optional, sanitized and capped at 80 characters. |
 | `document.content` | string | Optional, capped at 3500 characters after sanitizing. |
-| `history` | array | Optional, last 6 valid messages, 500 characters each. |
+| `history` | array | Optional, last 6 valid messages, 1000 characters each. |
 
 ### Response
 

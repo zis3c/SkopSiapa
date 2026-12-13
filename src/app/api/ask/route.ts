@@ -1,6 +1,6 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextRequest, NextResponse } from "next/server";
-import { hasPromptInjection, parseAnswerJson, sanitizeDocument, sanitizeQuestion } from "@/lib/answer";
+import { hasPromptInjection, MAX_QUESTION_CHARS, parseAnswerJson, sanitizeDocument, sanitizeQuestion } from "@/lib/answer";
 import { getModelInfo, streamLlm } from "@/lib/llm";
 import { buildHistoryMessages } from "@/lib/prompt";
 
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 const MAX_PER_HOUR = 30;
 const WINDOW_MS = 60 * 60 * 1000;
 const MAX_RATE_LIMIT_ENTRIES = 1000;
-const MAX_BODY_BYTES = 16 * 1024;
+const MAX_BODY_BYTES = 32 * 1024;
 
 const requestCounts = new Map<string, { count: number; expiresAt: number }>();
 
@@ -128,7 +128,7 @@ export async function POST(req: NextRequest) {
   const question = sanitizeQuestion(payload.question);
   if (!question) {
     return NextResponse.json(
-      { ok: false, code: "bad_request", error: "Please enter a question (max 500 characters)." },
+      { ok: false, code: "bad_request", error: `Please enter a question (max ${MAX_QUESTION_CHARS} characters).` },
       { status: 400 },
     );
   }
