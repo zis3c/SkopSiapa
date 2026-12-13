@@ -55,7 +55,7 @@ export default function SkopSiapaApp() {
   const [theme, setTheme] = useState<Theme>("light");
   const [lang, setLang] = useState<Lang>("en");
   const [isAtBottom, setIsAtBottom] = useState(true);
-  const [suggestions, setSuggestions] = useState<string[]>(() => pickSuggestions("en"));
+  const [suggestions, setSuggestions] = useState<string[]>(() => SUGGESTIONS.en.slice(0, 4));
 
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
@@ -425,6 +425,7 @@ export default function SkopSiapaApp() {
 
       <div
         aria-hidden={!isMobileMenuOpen}
+        inert={!isMobileMenuOpen}
         className={`fixed inset-0 z-40 md:hidden ${
           isMobileMenuOpen ? "pointer-events-auto" : "pointer-events-none"
         }`}
