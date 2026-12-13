@@ -59,6 +59,7 @@ export default function SkopSiapaApp() {
 
   const inputRef = useRef<HTMLTextAreaElement | null>(null);
   const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const messageListRef = useRef<HTMLOListElement>(null);
   const stickToBottomRef = useRef(true);
 
   const focusInput = useCallback(() => {
@@ -129,6 +130,18 @@ export default function SkopSiapaApp() {
       el.scrollTop = el.scrollHeight;
     }
   }, [messages, isBusy]);
+
+  // Follow the growing answer while the typewriter/stream adds height.
+  useEffect(() => {
+    const list = messageListRef.current;
+    if (!list) return;
+    const observer = new ResizeObserver(() => {
+      const el = scrollContainerRef.current;
+      if (el && stickToBottomRef.current) el.scrollTop = el.scrollHeight;
+    });
+    observer.observe(list);
+    return () => observer.disconnect();
+  }, [messages.length]);
 
   useEffect(() => {
     if (!isMobileMenuOpen) return;
@@ -344,6 +357,7 @@ export default function SkopSiapaApp() {
               </div>
             ) : (
               <ol
+                ref={messageListRef}
                 className="mx-auto w-full max-w-2xl space-y-6 pb-10 pt-4 sm:space-y-7 sm:pb-14"
                 role="log"
                 aria-live="polite"

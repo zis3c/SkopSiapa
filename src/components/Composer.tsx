@@ -75,10 +75,10 @@ const Composer = forwardRef<HTMLTextAreaElement | null, Props>(function Composer
         {modelName && (
           <span
             title={statusTitle}
-            className="inline-flex h-8 cursor-not-allowed select-none items-center gap-2 rounded-full border border-line bg-subtle/70 px-3 font-mono text-xs text-ink-2"
+            className="inline-flex h-6 cursor-not-allowed select-none items-center gap-1.5 rounded-full border border-line bg-subtle/70 px-2 font-mono text-[9px] text-ink-2 sm:h-8 sm:gap-2 sm:px-3 sm:text-xs"
           >
             <span
-              className={`h-1.5 w-1.5 shrink-0 rounded-full ${
+              className={`h-1 w-1 shrink-0 rounded-full sm:h-1.5 sm:w-1.5 ${
                 statusOk ? "bg-emerald-500" : "bg-danger"
               }`}
               aria-hidden
@@ -103,7 +103,7 @@ const Composer = forwardRef<HTMLTextAreaElement | null, Props>(function Composer
             onClick={onSubmit}
             disabled={!canSubmit}
             aria-label={t(lang, "Send question", "Hantar soalan")}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-accent text-accent-ink transition-all duration-200 hover:opacity-90 active:scale-95 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#e2a647] text-[#1c1b19] transition-all duration-200 hover:bg-[#ebb763] active:scale-95 disabled:cursor-not-allowed disabled:bg-subtle disabled:text-muted"
           >
             <ArrowUp size={16} strokeWidth={2.25} />
           </button>
