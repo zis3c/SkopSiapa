@@ -75,7 +75,7 @@ const Composer = forwardRef<HTMLTextAreaElement | null, Props>(function Composer
         {modelName && (
           <span
             title={statusTitle}
-            className="inline-flex h-6 cursor-not-allowed select-none items-center gap-1.5 rounded-full border border-line bg-subtle/70 px-2 font-mono text-[9px] text-ink-2 sm:h-8 sm:gap-2 sm:px-3 sm:text-xs"
+            className="inline-flex h-8 cursor-not-allowed select-none items-center gap-1.5 rounded-full border border-line bg-subtle/70 px-2.5 font-mono text-[10px] text-ink-2 sm:gap-2 sm:px-3 sm:text-xs"
           >
             <span
               className={`h-1 w-1 shrink-0 rounded-full sm:h-1.5 sm:w-1.5 ${
