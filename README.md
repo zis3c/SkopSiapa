@@ -19,6 +19,8 @@ SkopSiapa is an AI task-routing assistant for **Persatuan Sains Teknologi dan Mu
 > [!IMPORTANT]
 > SkopSiapa is a reference tool for the society, not an official decision maker. Answers are guidance, and the Supreme Council (MT) makes the final call. It stores official role scopes only, never member personal data.
 
+![SkopSiapa answering who handles VIP protocol](docs/assets/screenshot.png)
+
 ## Features
 
 ### Role routing
@@ -50,6 +52,18 @@ SkopSiapa is an AI task-routing assistant for **Persatuan Sains Teknologi dan Mu
 3. The system prompt carries every official role scope and a strict JSON contract.
 4. The LLM streams reasoning and text through an OpenAI-compatible endpoint (OpenCode Go, `deepseek-v4.1-flash` by default).
 5. The server validates the final JSON against known role ids, then the UI renders the answer and stores it in localStorage. Repeated questions are served from the local cache.
+
+## Tutorial
+
+[![SkopSiapa tutorial preview](public/videos/tutorial/preview.gif)](public/videos/tutorial/skopsiapa-tutorial.mp4)
+
+Ask in plain language, see the owning MT or EXCO role with reasons, then open the full official scope. The 22 second walkthrough links to the full MP4.
+
+## Promo
+
+[![SkopSiapa promo](public/videos/promo/thumbnail.jpg)](public/videos/promo/skopsiapa-promo.mp4)
+
+A 30 second promo that starts with the problem every student committee knows: it is late, the event is tomorrow, and nobody knows who is in charge.
 
 ## Tech stack
 

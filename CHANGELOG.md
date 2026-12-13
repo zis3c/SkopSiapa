@@ -19,3 +19,4 @@ All notable changes to SkopSiapa are recorded here. The format follows Keep a Ch
 - Automatic Cloudflare deployment from `main` through GitHub Actions, with lint, tests, and typecheck as gates.
 - Security workflow with a weekly dependency audit, Dependabot updates, and issue and pull request templates.
 - Repository documentation, Code of Conduct, and MIT license.
+- README product screenshot, a 22 second Remotion tutorial with a GIF preview, and a 30 second Remotion promo video.
