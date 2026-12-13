@@ -19,6 +19,9 @@ SkopSiapa is an AI task-routing assistant for **Persatuan Sains Teknologi dan Mu
 > [!IMPORTANT]
 > SkopSiapa is a reference tool for the society, not an official decision maker. Answers are guidance, and the Supreme Council (MT) makes the final call. It stores official role scopes only, never member personal data.
 
+> [!TIP]
+> Jangan tanya bukan-bukan weh. Nanti token AI habis do :( Tanya yang berkaitan je.
+
 ![SkopSiapa answering who handles VIP protocol](docs/assets/screenshot.png)
 
 ## Features
