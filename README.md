@@ -55,13 +55,13 @@ SkopSiapa is an AI task-routing assistant for **Persatuan Sains Teknologi dan Mu
 
 ## Tutorial
 
-[![SkopSiapa tutorial preview](public/videos/tutorial/preview.gif)](public/videos/tutorial/skopsiapa-tutorial.mp4)
+![SkopSiapa tutorial preview](docs/media/tutorial-preview.gif)
 
-Ask in plain language, see the owning MT or EXCO role with reasons, then open the full official scope. The 22 second walkthrough links to the full MP4.
+Ask in plain language, see the owning MT or EXCO role with reasons, then open the full official scope. The full MP4 is rendered locally with Remotion and is not served by the site.
 
 ## Promo
 
-[![SkopSiapa promo](public/videos/promo/thumbnail.jpg)](public/videos/promo/skopsiapa-promo.mp4)
+![SkopSiapa promo](docs/media/promo-thumbnail.jpg)
 
 A 30 second promo that starts with the problem every student committee knows: it is late, the event is tomorrow, and nobody knows who is in charge.
 
