@@ -77,8 +77,8 @@ export default function AnswerCard({
       answer.note ||
       t(
         lang,
-        "I am SkopSiapa, the AI assistant for Persatuan STEM USAS task and role routing prepared for Madam Yan for Sem 1 2026/2027.",
-        "Saya SkopSiapa, pembantu AI untuk rujukan skop kerja MT dan EXCO Persatuan STEM USAS yang disediakan untuk Madam Yan bagi Sem 1 2026/2027.",
+        "I am SkopSiapa, the AI assistant for Persatuan STEM USAS task and role routing for Sem 1 2026/2027.",
+        "Saya SkopSiapa, pembantu AI untuk rujukan skop kerja MT dan EXCO Persatuan STEM USAS bagi Sem 1 2026/2027.",
       );
     return (
       <p className={`enter text-[13px] leading-relaxed text-ink sm:text-[15px]${cursorClass("note")}`}>

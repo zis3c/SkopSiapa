@@ -64,7 +64,7 @@ export function ModelApiTab({
           </div>
           <div className="flex items-center justify-between gap-4">
             <dt className="text-muted">Max Tokens</dt>
-            <dd className="font-mono text-xs text-ink-2">{apiInfo?.maxTokens ?? 2000}</dd>
+            <dd className="font-mono text-xs text-ink-2">{apiInfo?.maxTokens ?? 8000}</dd>
           </div>
         </dl>
       </div>

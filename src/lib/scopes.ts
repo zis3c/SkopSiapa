@@ -12,9 +12,9 @@ export const ORG = {
   name: "Persatuan Sains Teknologi dan Multimedia (STEM)",
   university: "Universiti Sultan Azlan Shah (USAS)",
   session: "Sem 1 2026/2027",
-  advisorNote: "All official roles and job scopes are prepared for Madam Yan for Sem 1 2026/2027.",
+  advisorNote: "All official roles and job scopes are structured for Sem 1 2026/2027.",
   context:
-    "A student society uniting interests in science, technology, and multimedia through academic, skill-building, and innovation activities. Structure: Advisors (including Madam Yan) & Field Coordinators (lecturers), Supreme Council (MT), and 7 EXCO bureaus. All official scopes in SkopSiapa are prepared for Madam Yan for Sem 1 2026/2027. SkopSiapa only stores official roles and job scopes, with no personal member information.",
+    "A student society uniting interests in science, technology, and multimedia through academic, skill-building, and innovation activities. Structure: Advisors & Field Coordinators (lecturers), Supreme Council (MT), and 7 EXCO bureaus. All official scopes in SkopSiapa cover Sem 1 2026/2027. SkopSiapa only stores official roles and job scopes, with no personal member information.",
 };
 
 export const SCOPES: Scope[] = [

@@ -11,6 +11,7 @@ describe("system prompt", () => {
     expect(p).toContain("personal information");
     expect(p).toContain("NEVER");
     expect(p).toContain("<question>");
+    expect(p).not.toContain("Madam Yan");
   });
 });
 
