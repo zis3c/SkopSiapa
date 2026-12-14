@@ -1,6 +1,6 @@
 import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { NextRequest, NextResponse } from "next/server";
-import { hasPromptInjection, MAX_QUESTION_CHARS, parseAnswerJson, sanitizeDocument, sanitizeQuestion } from "@/lib/answer";
+import { hasPromptInjection, MAX_QUESTION_CHARS, parseAnswerJson, parsePartialAnswer, sanitizeDocument, sanitizeQuestion, type Answer } from "@/lib/answer";
 import { getModelInfo, streamLlm } from "@/lib/llm";
 import { buildHistoryMessages } from "@/lib/prompt";
 
@@ -167,7 +167,8 @@ export async function POST(req: NextRequest) {
           if (event.type === "text") rawText += event.delta;
           send(event);
         }
-        const answer = parseAnswerJson(rawText);
+        // Salvage a truncated response instead of failing when max_tokens cuts the JSON short.
+        const answer = parseAnswerJson(rawText) ?? (parsePartialAnswer(rawText) as Answer | null);
         if (!answer) throw new Error("Invalid LLM response");
         send({ type: "done", answer });
       } catch (e) {

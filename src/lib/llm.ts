@@ -6,7 +6,7 @@ const DEFAULT_MODEL = "deepseek-v4.1-flash";
 const DEFAULT_SESSION = "skopsiapa";
 const TIMEOUT_MS = 15000;
 const IDLE_TIMEOUT_MS = 25000;
-const MAX_TOKENS = 2000;
+const MAX_TOKENS = 8000;
 
 type ChatCompletionMessage = { role: "system" | "user" | "assistant"; content: string };
 
